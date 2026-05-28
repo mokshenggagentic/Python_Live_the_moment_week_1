@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandas Essentials · DataFrames, Filters, GroupBy, Merge — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* DataFrame table */
+.df-wrap{background:var(--bg-card);border-radius:var(--radius-sm);padding:0;border:1px solid var(--border);overflow:hidden}
+.df-meta{background:var(--bg-light);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--text-secondary)}
+.df-meta-name{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--navy)}
+.df-meta-shape{font-family:'JetBrains Mono',monospace;color:var(--orange);font-weight:600}
+.df-scroll{max-height:380px;overflow:auto}
+table.df{width:100%;border-collapse:collapse;font-size:.78rem}
+table.df thead th{background:var(--bg-light);color:var(--navy);text-align:left;padding:.6rem .8rem;font-weight:700;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;cursor:pointer;user-select:none;white-space:nowrap}
+table.df thead th:hover{color:var(--orange)}
+table.df thead th .sort-ind{margin-left:.3rem;opacity:.4;font-size:.7rem}
+table.df thead th.sorted .sort-ind{opacity:1;color:var(--orange)}
+table.df td{padding:.45rem .8rem;border-bottom:1px solid var(--bg-light);font-family:'JetBrains Mono',monospace;color:var(--text-primary);white-space:nowrap}
+table.df tr:hover td{background:var(--bg-light)}
+table.df td.idx{background:var(--bg-light);font-weight:700;color:var(--text-muted);width:40px}
+table.df td.num{text-align:right}
+table.df tr.match td:not(.idx){background:#FFF7EC}
+table.df tr.dim{opacity:.35}
+
+/* Step buttons */
+.steps{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.step{padding:.55rem 1rem;border:1.5px solid var(--border);background:var(--bg-card);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.step:hover{border-color:var(--orange);color:var(--orange)}
+.step.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.step.active .step-tag{background:var(--orange)}
+.step-tag{display:inline-block;background:var(--bg-light);color:var(--orange);padding:.1rem .4rem;border-radius:4px;font-size:.65rem;margin-right:.3rem}
+
+/* Read CSV */
+.csv-load{display:grid;grid-template-columns:1fr 50px 1fr;gap:1rem;align-items:center;margin-bottom:1rem}
+@media(max-width:760px){.csv-load{grid-template-columns:1fr;text-align:center}}
+.csv-file{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.74rem;line-height:1.55;color:var(--text-secondary);max-height:200px;overflow:auto;position:relative}
+.csv-file-label{position:absolute;top:.4rem;right:.5rem;background:var(--bg-light);padding:.15rem .5rem;border-radius:4px;font-size:.62rem;font-weight:700;color:var(--text-muted);letter-spacing:.04em}
+.csv-arrow{font-size:1.5rem;color:var(--orange);text-align:center}
+.csv-load-btn{padding:.7rem 1.4rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-weight:600;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;transition:all .2s}
+.csv-load-btn:hover{background:var(--orange-dark);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.csv-load-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Filter controls */
+.filter-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;padding:1rem;background:var(--bg-card);border-radius:var(--radius-sm);margin-bottom:1rem;border:1px solid var(--border)}
+.filter-field{display:flex;flex-direction:column;gap:.3rem}
+.filter-field label{font-size:.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.filter-field select, .filter-field input{padding:.5rem .7rem;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:.85rem;background:#fff;color:var(--text-primary)}
+.filter-field select:focus, .filter-field input:focus{outline:none;border-color:var(--orange)}
+.filter-field input[type=range]{padding:0}
+.filter-field .range-row{display:flex;align-items:center;gap:.5rem}
+.filter-field .range-row input{flex:1}
+.filter-field .range-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--orange);font-weight:700;min-width:50px;text-align:right}
+
+/* GroupBy / pivot result */
+.gb-controls{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem;align-items:center;background:var(--bg-card);padding:.9rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.gb-controls label{font-size:.78rem;color:var(--navy);font-weight:600;display:flex;align-items:center;gap:.4rem}
+.gb-controls select{padding:.4rem .6rem;border:1.5px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.78rem;background:#fff;cursor:pointer;font-weight:600;color:var(--navy)}
+.gb-controls select:focus{outline:none;border-color:var(--orange)}
+
+.viz-bar-wrap{display:flex;flex-direction:column;gap:.45rem;padding:1rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);margin-top:.8rem}
+.viz-bar-row{display:grid;grid-template-columns:120px 1fr 90px;gap:.6rem;align-items:center}
+.viz-bar-row .lbl{font-size:.8rem;color:var(--navy);font-weight:600;text-align:right;font-family:'JetBrains Mono',monospace}
+.viz-bar{background:var(--bg-light);height:18px;border-radius:9px;overflow:hidden;position:relative}
+.viz-bar-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--orange-light));border-radius:9px;transition:width .5s cubic-bezier(.4,1.6,.4,1)}
+.viz-bar-row .val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--orange);font-weight:700}
+
+/* Pivot table viz */
+.pivot-table{width:100%;border-collapse:separate;border-spacing:4px;background:var(--bg-card);padding:1rem;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.pivot-table th, .pivot-table td{padding:.55rem .8rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;text-align:center;border-radius:6px}
+.pivot-table th{background:var(--navy-dark);color:#fff;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.pivot-table th.row-h{background:var(--bg-light);color:var(--navy)}
+.pivot-table td.cell{background:var(--bg-light);color:var(--navy);font-weight:600}
+.pivot-table td.cell[data-intensity="0"]{background:#FFF8F0}
+.pivot-table td.cell[data-intensity="1"]{background:#FEEACD}
+.pivot-table td.cell[data-intensity="2"]{background:#FCD09A;color:var(--navy-dark)}
+.pivot-table td.cell[data-intensity="3"]{background:#F9B070;color:#fff}
+.pivot-table td.cell[data-intensity="4"]{background:var(--orange);color:#fff}
+.pivot-table .row-label{background:var(--bg-light);color:var(--navy);font-weight:700;text-align:left;padding-left:1rem}
+.pivot-table .corner{background:transparent;color:var(--text-muted);font-style:italic;text-align:right;padding-right:.5rem}
+
+/* Merge */
+.merge-layout{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:start}
+@media(max-width:880px){.merge-layout{grid-template-columns:1fr}}
+.merge-side{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0;overflow:hidden}
+.merge-side .merge-side-h{background:var(--bg-light);padding:.5rem .8rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border)}
+.merge-side table{width:100%;border-collapse:collapse;font-size:.74rem}
+.merge-side th{padding:.4rem .6rem;background:var(--bg-light);color:var(--text-secondary);text-align:left;font-weight:700;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+.merge-side td{padding:.35rem .6rem;border-bottom:1px solid var(--bg-light);font-family:'JetBrains Mono',monospace;font-size:.72rem}
+.merge-side td.key{background:var(--orange-glow);color:var(--orange-dark);font-weight:700}
+.merge-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem .5rem;color:var(--orange);font-size:1.6rem}
+@media(max-width:880px){.merge-arrow{padding:.5rem;font-size:1.3rem}}
+.merge-arrow-label{font-size:.65rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:.3rem;text-align:center}
+.merge-result{margin-top:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0;overflow:hidden}
+.merge-result .merge-side-h{background:var(--navy-dark);color:#fff}
+.merge-types{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem;padding:.7rem .9rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.merge-types-label{font-size:.74rem;color:var(--text-muted);font-weight:600;margin-right:.3rem;align-self:center}
+.merge-type-btn{padding:.35rem .7rem;border:1.5px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;cursor:pointer;background:#fff;color:var(--text-secondary)}
+.merge-type-btn.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* Code toggle */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}
+.code-block .fn{color:#7FDBCA}
+.code-block .str{color:#F5C518}
+.code-block .num{color:#A5D6FF}
+.code-block .com{color:#7E8AA0;font-style:italic}
+.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+
+/* Inspect tabs */
+.tabs{display:flex;gap:.3rem;margin-bottom:.8rem;flex-wrap:wrap}
+.tab{padding:.45rem 1rem;border-radius:8px;border:1px solid var(--border);background:#fff;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.tab:hover{border-color:var(--orange);color:var(--orange)}
+.tab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+.inspect-out{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.65;min-height:140px;overflow-x:auto;white-space:pre}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}
+  .header-logo{width:42px;height:64px}
+  .header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}
+  .lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}
+  .lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>02</span></div>
+    <div class="header-title">Pandas Essentials</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · Click to explore</div>
+  <h1>Pandas, decoded into <em>tables you can touch</em></h1>
+  <p class="hero-sub">A DataFrame is just a spreadsheet that Python can read at a glance. Across seven moves — load, inspect, filter, sort, group, pivot, merge — you'll do real analysis on a real dataset. No code typing. Just observe, click, and the rows respond.</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">📚</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You're analyzing sales at <em>Page &amp; Co.</em> — a 4-city bookstore chain</h2>
+      <p>The CEO wants a Monday-morning briefing: which stores carry their weight, which categories are quietly bleeding cash, and which months drive the year. Same 24-row sales table runs through every operation — so you watch one dataset transform under different questions.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — READ_CSV -->
+  <section class="lesson" id="lesson-readcsv">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>read_csv()</div>
+      <h2>From a file on disk to a table Python understands</h2>
+      <p class="lesson-intro">CSV ("comma-separated values") is the universal data format — every system can export to it. Pandas reads it once and gives you a <strong>DataFrame</strong>: a rectangle of rows and columns, just like Excel, but addressable in code.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> <code>pd.read_csv("sales.csv")</code> opens the file, figures out the columns, and hands you a tidy table. It's the first line of nearly every analysis you'll ever write.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click "Load" — watch the file become a DataFrame</div>
+        <div class="csv-load">
+          <div class="csv-file">
+            <span class="csv-file-label">sales.csv</span>
+date,store,city,category,units,revenue
+2024-01-05,P01,Mumbai,Fiction,42,16800
+2024-01-12,P01,Mumbai,Non-Fiction,18,9200
+2024-01-18,P02,Delhi,Fiction,55,21900
+2024-02-03,P02,Delhi,Children,33,8400
+2024-02-14,P03,Bengaluru,Fiction,61,24400
+2024-02-22,P03,Bengaluru,Tech,12,9600
+2024-03-05,P04,Pune,Non-Fiction,28,13700
+2024-03-19,P04,Pune,Children,44,11200
+... (16 more rows)
+          </div>
+          <div class="csv-arrow">➜</div>
+          <div id="csvDfTarget">
+            <button class="csv-load-btn" id="csvLoadBtn" onclick="loadCsv()">📂 Load into pandas</button>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeRC',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the code
+          </button>
+          <div class="code-block" id="codeRC">
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">read_csv</span>(<span class="str">"sales.csv"</span>)
+<span class="com"># df is now a DataFrame — 24 rows × 6 columns</span>
+<span class="com"># works the same for .tsv, .xlsx (read_excel), JSON, SQL, etc.</span>
+
+<span class="com"># common helpful arguments:</span>
+df = pd.<span class="fn">read_csv</span>(<span class="str">"sales.csv"</span>,
+                 parse_dates=[<span class="str">"date"</span>],   <span class="com"># dates as real dates</span>
+                 dtype={<span class="str">"store"</span>: <span class="str">"category"</span>})
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — INSPECT -->
+  <section class="lesson" id="lesson-inspect">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>DataFrame Inspection</div>
+      <h2>Five seconds to "what's actually in this thing?"</h2>
+      <p class="lesson-intro">Before you analyse, you orient. <code>head()</code>, <code>tail()</code>, <code>info()</code>, <code>describe()</code> — each answers a different question about your data. Click each tab and read what the DataFrame is telling you.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> Think of it like getting a new dataset on your desk. You'd flip to the first page (<code>head</code>), the last page (<code>tail</code>), the table of contents (<code>info</code>), and the summary stats (<code>describe</code>). Same four moves, every time.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click a tab — see what each method shows</div>
+        <div class="tabs" id="inspectTabs">
+          <button class="tab active" data-t="head">df.head()</button>
+          <button class="tab" data-t="tail">df.tail()</button>
+          <button class="tab" data-t="shape">df.shape</button>
+          <button class="tab" data-t="info">df.info()</button>
+          <button class="tab" data-t="describe">df.describe()</button>
+        </div>
+        <div class="inspect-out" id="inspectOut"></div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Click "describe()" — find the average revenue per transaction.</h4>
+        <p>This one method instantly tells you the min, max, mean, std, and quartiles of every numeric column. Anyone — finance, ops, marketing — can read it. That's the magic of pandas: the boring 80% of a Monday morning, automated.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — FILTERING -->
+  <section class="lesson" id="lesson-filter">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Filtering rows</div>
+      <h2>"Show me only the rows where..."</h2>
+      <p class="lesson-intro">Filtering is the most common operation in all of data analysis. The CEO doesn't want all 24 transactions — she wants <em>Mumbai's Fiction sales above ₹15,000</em>. Move the controls below and watch the rows fade in and out.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> Pandas uses square brackets — <code>df[condition]</code>. The condition produces a True/False for every row. Rows that say "True" are kept. Combine with <code>&amp;</code> (and) and <code>|</code> (or) for multiple conditions.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Adjust filters — qualifying rows highlight in orange</div>
+        <div class="filter-controls">
+          <div class="filter-field">
+            <label>City</label>
+            <select id="fltCity">
+              <option value="">All cities</option>
+              <option>Mumbai</option><option>Delhi</option><option>Bengaluru</option><option>Pune</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label>Category</label>
+            <select id="fltCat">
+              <option value="">All categories</option>
+              <option>Fiction</option><option>Non-Fiction</option><option>Children</option><option>Tech</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label>Revenue ≥</label>
+            <div class="range-row">
+              <input type="range" id="fltRev" min="0" max="25000" step="500" value="0">
+              <span class="range-val" id="fltRevVal">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="df-wrap">
+          <div class="df-meta">
+            <span class="df-meta-name">df_filtered</span>
+            <span class="df-meta-shape" id="fltShape">(24, 6)</span>
+          </div>
+          <div class="df-scroll">
+            <table class="df" id="fltTable"></table>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeFlt',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the equivalent code
+          </button>
+          <div class="code-block" id="codeFlt">
+<span class="com"># single condition</span>
+df[df[<span class="str">'city'</span>] == <span class="str">'Mumbai'</span>]
+
+<span class="com"># multiple conditions — note the parentheses and &amp;</span>
+df[(df[<span class="str">'city'</span>] == <span class="str">'Mumbai'</span>) &amp;
+   (df[<span class="str">'category'</span>] == <span class="str">'Fiction'</span>) &amp;
+   (df[<span class="str">'revenue'</span>] &gt;= <span class="num">15000</span>)]
+
+<span class="com"># cleaner alternative: query()</span>
+df.<span class="fn">query</span>(<span class="str">"city == 'Mumbai' and category == 'Fiction' and revenue &gt;= 15000"</span>)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 4 — SORTING -->
+  <section class="lesson" id="lesson-sort">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">4</span>Sorting</div>
+      <h2>Rank by anything, instantly</h2>
+      <p class="lesson-intro">"Top 5 transactions by revenue." "Stores in alphabetical order." "Oldest sales first." Click any column header in the table below — pandas re-orders all 24 rows in milliseconds.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> <code>df.sort_values("revenue")</code> rearranges rows by that column. Pass <code>ascending=False</code> to flip the order (largest first). You can sort by multiple columns at once — useful when ties happen.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click any column header to sort. Click again to flip direction.</div>
+        <div class="df-wrap">
+          <div class="df-meta">
+            <span class="df-meta-name">df.sort_values(<span id="sortCol">"date"</span>, ascending=<span id="sortDir">True</span>)</span>
+            <span class="df-meta-shape">(24, 6)</span>
+          </div>
+          <div class="df-scroll">
+            <table class="df" id="sortTable"></table>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeSort',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the code
+          </button>
+          <div class="code-block" id="codeSort">
+<span class="com"># sort ascending (default)</span>
+df.<span class="fn">sort_values</span>(<span class="str">"revenue"</span>)
+
+<span class="com"># largest first</span>
+df.<span class="fn">sort_values</span>(<span class="str">"revenue"</span>, ascending=<span class="kw">False</span>).<span class="fn">head</span>(<span class="num">5</span>)
+
+<span class="com"># sort by city, then revenue (descending) within city</span>
+df.<span class="fn">sort_values</span>([<span class="str">"city"</span>, <span class="str">"revenue"</span>], ascending=[<span class="kw">True</span>, <span class="kw">False</span>])
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 5 — GROUPBY -->
+  <section class="lesson" id="lesson-groupby">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">5</span>groupby()</div>
+      <h2>"What if I roll this up by city?"</h2>
+      <p class="lesson-intro">Individual transactions are noise. The CEO wants <em>totals by store</em>, <em>averages by category</em>, <em>counts by month</em>. <code>groupby</code> is how pandas turns 24 rows into 4 meaningful numbers — change the grouper below and watch the bars redraw.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> "<em>Split</em> the data into groups, <em>apply</em> a calculation (sum, mean, count...) to each group, <em>combine</em> the answers." That's the entire mental model — split-apply-combine. Once you see it, you see it everywhere.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Change the grouping column and the aggregation</div>
+        <div class="gb-controls">
+          <label>Group by
+            <select id="gbCol">
+              <option value="city">city</option>
+              <option value="category">category</option>
+              <option value="store">store</option>
+              <option value="month">month</option>
+            </select>
+          </label>
+          <label>Then calculate
+            <select id="gbFn">
+              <option value="sum">sum(revenue)</option>
+              <option value="mean">mean(revenue)</option>
+              <option value="count">count(transactions)</option>
+              <option value="sum_units">sum(units)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="viz-bar-wrap" id="gbViz"></div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeGB',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the code that produces this
+          </button>
+          <div class="code-block" id="codeGB">
+<span class="com"># total revenue per city</span>
+df.<span class="fn">groupby</span>(<span class="str">"city"</span>)[<span class="str">"revenue"</span>].<span class="fn">sum</span>()
+
+<span class="com"># mean revenue per category</span>
+df.<span class="fn">groupby</span>(<span class="str">"category"</span>)[<span class="str">"revenue"</span>].<span class="fn">mean</span>()
+
+<span class="com"># multiple aggregations at once</span>
+df.<span class="fn">groupby</span>(<span class="str">"city"</span>).<span class="fn">agg</span>(
+    total_rev=(<span class="str">"revenue"</span>, <span class="str">"sum"</span>),
+    avg_rev=(<span class="str">"revenue"</span>, <span class="str">"mean"</span>),
+    tx_count=(<span class="str">"revenue"</span>, <span class="str">"count"</span>)
+)
+          </div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Group by <code>category</code>, calculate <code>mean(revenue)</code>. Which category has the highest average ticket size?</h4>
+        <p>Now switch to <code>count(transactions)</code>. Same category — is it also the most <em>frequently</em> sold? You're learning to read a business: high-margin-low-volume vs low-margin-high-volume is a real strategic choice.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 6 — PIVOT_TABLE -->
+  <section class="lesson" id="lesson-pivot">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">6</span>pivot_table()</div>
+      <h2>Cross-tabulate two dimensions at once</h2>
+      <p class="lesson-intro">groupby gives you one dimension. A pivot gives you a <em>grid</em> — categories down the side, months across the top, revenue in each cell. The same data, but suddenly you can see the patterns.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> Imagine Excel's pivot table — drag a field to "Rows", another to "Columns", another to "Values". Pandas does the same with one function. Pick what goes where below and watch the grid materialise.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Pick rows, columns, and the value to aggregate</div>
+        <div class="gb-controls">
+          <label>Rows (index)
+            <select id="pvIdx">
+              <option value="city">city</option>
+              <option value="category">category</option>
+              <option value="store">store</option>
+            </select>
+          </label>
+          <label>Columns
+            <select id="pvCol">
+              <option value="category">category</option>
+              <option value="city">city</option>
+              <option value="month">month</option>
+            </select>
+          </label>
+          <label>Values
+            <select id="pvVal">
+              <option value="revenue">sum(revenue)</option>
+              <option value="units">sum(units)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="pvOut"></div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codePV',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the pivot in code
+          </button>
+          <div class="code-block" id="codePV">
+df.<span class="fn">pivot_table</span>(
+    index=<span class="str">"city"</span>,         <span class="com"># rows</span>
+    columns=<span class="str">"category"</span>,    <span class="com"># columns</span>
+    values=<span class="str">"revenue"</span>,      <span class="com"># what to put in each cell</span>
+    aggfunc=<span class="str">"sum"</span>,         <span class="com"># how to combine values (sum/mean/count...)</span>
+    fill_value=<span class="num">0</span>            <span class="com"># replace missing combinations with 0</span>
+)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 7 — MERGE -->
+  <section class="lesson" id="lesson-merge">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">7</span>merge()</div>
+      <h2>Combine two tables on a shared key</h2>
+      <p class="lesson-intro">Your sales table has <code>store</code> codes like P01. The CEO wants store <em>names</em> and <em>manager names</em> — but those live in a separate <code>stores</code> table. Merge joins them on the shared key. This is what SQL calls a JOIN.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> Two tables, one shared column. Pandas matches rows on that column and stitches them side-by-side. Pick the merge "type" below — <code>inner</code>, <code>left</code>, <code>right</code>, <code>outer</code> — to see what stays and what's dropped.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Pick a merge type — see how the result changes</div>
+        <div class="merge-types">
+          <span class="merge-types-label">how =</span>
+          <button class="merge-type-btn active" data-how="inner">"inner"</button>
+          <button class="merge-type-btn" data-how="left">"left"</button>
+          <button class="merge-type-btn" data-how="right">"right"</button>
+          <button class="merge-type-btn" data-how="outer">"outer"</button>
+        </div>
+
+        <div class="merge-layout">
+          <div class="merge-side">
+            <div class="merge-side-h">df_sales (left)</div>
+            <table>
+              <thead><tr><th>date</th><th>store</th><th>revenue</th></tr></thead>
+              <tbody id="mergeLeftBody"></tbody>
+            </table>
+          </div>
+          <div class="merge-arrow">
+            ⟗
+            <div class="merge-arrow-label">on=<br>"store"</div>
+          </div>
+          <div class="merge-side">
+            <div class="merge-side-h">df_stores (right)</div>
+            <table>
+              <thead><tr><th>store</th><th>name</th><th>manager</th></tr></thead>
+              <tbody id="mergeRightBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="merge-result">
+          <div class="merge-side-h">⬇ merged result <span style="color:var(--orange-light);margin-left:.5rem;font-weight:400" id="mergeShape">(0 rows)</span></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>date</th><th>store</th><th>revenue</th><th>name</th><th>manager</th></tr></thead>
+              <tbody id="mergeResultBody"></tbody>
+            </table>
+          </div>
+          <div style="padding:.7rem 1rem;font-size:.78rem;color:var(--text-secondary);background:var(--bg-light);border-top:1px solid var(--border)" id="mergeNote"></div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeMG',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the merge in code
+          </button>
+          <div class="code-block" id="codeMG">
+<span class="com"># inner: keep only rows where the key exists in BOTH tables</span>
+pd.<span class="fn">merge</span>(df_sales, df_stores, on=<span class="str">"store"</span>, how=<span class="str">"inner"</span>)
+
+<span class="com"># left: keep all rows from sales, fill missing matches with NaN</span>
+pd.<span class="fn">merge</span>(df_sales, df_stores, on=<span class="str">"store"</span>, how=<span class="str">"left"</span>)
+
+<span class="com"># outer: keep every row from both — fill gaps with NaN</span>
+pd.<span class="fn">merge</span>(df_sales, df_stores, on=<span class="str">"store"</span>, how=<span class="str">"outer"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Switch between <code>inner</code> and <code>left</code>. Notice the row count change.</h4>
+        <p>P05 exists in sales but not in stores (HQ never registered it). <code>inner</code> silently drops it. <code>left</code> keeps it with empty fields — alerting you that a store is missing from the registry. Choosing the right "how" is the difference between a clean dataset and a quiet bug.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-nav">
+  <a href="01-python-review.html" class="footer-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">← Python Review</div>
+    </div>
+  </a>
+  <a href="03-data-cleaning.html" class="footer-link next">
+    <div>
+      <div class="footer-link-meta">Next up</div>
+      <div class="footer-link-title">Data Cleaning →</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+function toggleCode(id, btn){
+  document.getElementById(id).classList.toggle('show');
+  btn.classList.toggle('open');
+}
+function fmtINR(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+/* ========== shared dataset ========== */
+const sales = [
+  {date:'2024-01-05', store:'P01', city:'Mumbai',     category:'Fiction',     units:42, revenue:16800, month:'Jan'},
+  {date:'2024-01-12', store:'P01', city:'Mumbai',     category:'Non-Fiction', units:18, revenue: 9200, month:'Jan'},
+  {date:'2024-01-18', store:'P02', city:'Delhi',      category:'Fiction',     units:55, revenue:21900, month:'Jan'},
+  {date:'2024-01-25', store:'P03', city:'Bengaluru',  category:'Tech',        units:15, revenue:12000, month:'Jan'},
+  {date:'2024-02-03', store:'P02', city:'Delhi',      category:'Children',    units:33, revenue: 8400, month:'Feb'},
+  {date:'2024-02-09', store:'P01', city:'Mumbai',     category:'Children',    units:28, revenue: 7100, month:'Feb'},
+  {date:'2024-02-14', store:'P03', city:'Bengaluru',  category:'Fiction',     units:61, revenue:24400, month:'Feb'},
+  {date:'2024-02-22', store:'P03', city:'Bengaluru',  category:'Tech',        units:12, revenue: 9600, month:'Feb'},
+  {date:'2024-03-05', store:'P04', city:'Pune',       category:'Non-Fiction', units:28, revenue:13700, month:'Mar'},
+  {date:'2024-03-11', store:'P02', city:'Delhi',      category:'Tech',        units:19, revenue:15200, month:'Mar'},
+  {date:'2024-03-19', store:'P04', city:'Pune',       category:'Children',    units:44, revenue:11200, month:'Mar'},
+  {date:'2024-03-27', store:'P01', city:'Mumbai',     category:'Tech',        units: 9, revenue: 7200, month:'Mar'},
+  {date:'2024-04-04', store:'P03', city:'Bengaluru',  category:'Non-Fiction', units:22, revenue:11500, month:'Apr'},
+  {date:'2024-04-11', store:'P02', city:'Delhi',      category:'Fiction',     units:38, revenue:15100, month:'Apr'},
+  {date:'2024-04-19', store:'P04', city:'Pune',       category:'Fiction',     units:47, revenue:18700, month:'Apr'},
+  {date:'2024-04-25', store:'P01', city:'Mumbai',     category:'Non-Fiction', units:31, revenue:15800, month:'Apr'},
+  {date:'2024-05-02', store:'P03', city:'Bengaluru',  category:'Children',    units:39, revenue: 9900, month:'May'},
+  {date:'2024-05-09', store:'P04', city:'Pune',       category:'Tech',        units:17, revenue:13600, month:'May'},
+  {date:'2024-05-17', store:'P02', city:'Delhi',      category:'Non-Fiction', units:25, revenue:12700, month:'May'},
+  {date:'2024-05-23', store:'P01', city:'Mumbai',     category:'Fiction',     units:52, revenue:20800, month:'May'},
+  {date:'2024-06-03', store:'P03', city:'Bengaluru',  category:'Fiction',     units:48, revenue:19100, month:'Jun'},
+  {date:'2024-06-10', store:'P05', city:'Mumbai',     category:'Children',    units:22, revenue: 5500, month:'Jun'},
+  {date:'2024-06-18', store:'P04', city:'Pune',       category:'Non-Fiction', units:30, revenue:14900, month:'Jun'},
+  {date:'2024-06-25', store:'P02', city:'Delhi',      category:'Children',    units:36, revenue: 9100, month:'Jun'}
+];
+
+const COLS = ['date','store','city','category','units','revenue'];
+
+/* ========== LESSON 1 — read_csv ========== */
+function loadCsv(){
+  const target = document.getElementById('csvDfTarget');
+  target.innerHTML = `
+    <div class="df-wrap" style="margin:0">
+      <div class="df-meta">
+        <span class="df-meta-name">df</span>
+        <span class="df-meta-shape">(24, 6)</span>
+      </div>
+      <div class="df-scroll" style="max-height:200px">
+        <table class="df">
+          <thead><tr><th></th>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${sales.slice(0,8).map((r,i)=>`<tr>
+              <td class="idx">${i}</td>
+              ${COLS.map(c=>`<td class="${typeof r[c]==='number'?'num':''}">${typeof r[c]==='number'?r[c].toLocaleString('en-IN'):r[c]}</td>`).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:.6rem;font-size:.78rem;color:var(--green);font-weight:600">✓ Loaded — showing first 8 rows of 24</div>
+  `;
+}
+
+/* ========== LESSON 2 — inspect tabs ========== */
+const inspectOut = document.getElementById('inspectOut');
+const tabs = document.querySelectorAll('#inspectTabs .tab');
+function showInspect(t){
+  if (t === 'head'){
+    inspectOut.textContent = '   date         store  city        category      units  revenue\n0  2024-01-05   P01    Mumbai      Fiction         42    16800\n1  2024-01-12   P01    Mumbai      Non-Fiction     18     9200\n2  2024-01-18   P02    Delhi       Fiction         55    21900\n3  2024-01-25   P03    Bengaluru   Tech            15    12000\n4  2024-02-03   P02    Delhi       Children        33     8400';
+  } else if (t === 'tail'){
+    inspectOut.textContent = '    date         store  city        category      units  revenue\n19  2024-05-23   P01    Mumbai      Fiction         52    20800\n20  2024-06-03   P03    Bengaluru   Fiction         48    19100\n21  2024-06-10   P05    Mumbai      Children        22     5500\n22  2024-06-18   P04    Pune        Non-Fiction     30    14900\n23  2024-06-25   P02    Delhi       Children        36     9100';
+  } else if (t === 'shape'){
+    inspectOut.textContent = '(24, 6)\n\n# 24 rows, 6 columns\n# the most underrated 2-second sanity check in pandas';
+  } else if (t === 'info'){
+    inspectOut.textContent = '<class \'pandas.core.frame.DataFrame\'>\nRangeIndex: 24 entries, 0 to 23\nData columns (total 6 columns):\n #   Column    Non-Null Count  Dtype\n---  ------    --------------  -----\n 0   date      24 non-null     object\n 1   store     24 non-null     object\n 2   city      24 non-null     object\n 3   category  24 non-null     object\n 4   units     24 non-null     int64\n 5   revenue   24 non-null     int64\ndtypes: int64(2), object(4)\nmemory usage: 1.3+ KB';
+  } else if (t === 'describe'){
+    inspectOut.textContent = '            units       revenue\ncount   24.000000     24.000000\nmean    30.875000  13283.333333\nstd     14.323467   5042.198115\nmin      9.000000   5500.000000\n25%     20.250000   9450.000000\n50%     29.000000  12850.000000\n75%     41.500000  16575.000000\nmax     61.000000  24400.000000';
+  }
+}
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  showInspect(t.dataset.t);
+}));
+showInspect('head');
+
+/* ========== LESSON 3 — filtering ========== */
+function renderTable(target, rows, opts={}){
+  const headHTML = `<thead><tr><th></th>${COLS.map(c=>`<th data-col="${c}" class="${opts.sortCol===c?'sorted':''}">${c}${opts.sortable?` <span class="sort-ind">${opts.sortCol===c?(opts.sortDir?'↑':'↓'):'↕'}</span>`:''}</th>`).join('')}</tr></thead>`;
+  const bodyHTML = `<tbody>${rows.map(({row, idx, match, dim}) => `
+    <tr class="${match?'match':''} ${dim?'dim':''}">
+      <td class="idx">${idx}</td>
+      ${COLS.map(c=>`<td class="${typeof row[c]==='number'?'num':''}">${typeof row[c]==='number'?row[c].toLocaleString('en-IN'):row[c]}</td>`).join('')}
+    </tr>
+  `).join('')}</tbody>`;
+  document.getElementById(target).innerHTML = headHTML + bodyHTML;
+}
+
+const fltCity = document.getElementById('fltCity');
+const fltCat = document.getElementById('fltCat');
+const fltRev = document.getElementById('fltRev');
+const fltRevVal = document.getElementById('fltRevVal');
+const fltShape = document.getElementById('fltShape');
+
+function applyFilter(){
+  const city = fltCity.value;
+  const cat = fltCat.value;
+  const rev = +fltRev.value;
+  fltRevVal.textContent = fmtINR(rev);
+  const rows = sales.map((r,i) => {
+    const ok = (city==='' || r.city===city) && (cat==='' || r.category===cat) && r.revenue >= rev;
+    return {row:r, idx:i, match:ok, dim:!ok};
+  });
+  renderTable('fltTable', rows);
+  const n = rows.filter(x=>x.match).length;
+  fltShape.textContent = `(${n}, 6) — matching rows highlighted`;
+}
+fltCity.addEventListener('change', applyFilter);
+fltCat.addEventListener('change', applyFilter);
+fltRev.addEventListener('input', applyFilter);
+applyFilter();
+
+/* ========== LESSON 4 — sorting ========== */
+let sortCol = 'date';
+let sortAsc = true;
+function applySort(){
+  document.getElementById('sortCol').textContent = `"${sortCol}"`;
+  document.getElementById('sortDir').textContent = sortAsc;
+  const sorted = [...sales].map((r,i)=>({row:r, idx:i, match:false, dim:false}));
+  sorted.sort((a,b) => {
+    const va = a.row[sortCol], vb = b.row[sortCol];
+    if (typeof va === 'number') return sortAsc ? va - vb : vb - va;
+    return sortAsc ? (''+va).localeCompare(''+vb) : (''+vb).localeCompare(''+va);
+  });
+  renderTable('sortTable', sorted, {sortable:true, sortCol, sortDir:sortAsc});
+  document.querySelectorAll('#sortTable thead th[data-col]').forEach(th => {
+    th.addEventListener('click', () => {
+      if (sortCol === th.dataset.col){ sortAsc = !sortAsc; }
+      else { sortCol = th.dataset.col; sortAsc = true; }
+      applySort();
+    });
+  });
+}
+applySort();
+
+/* ========== LESSON 5 — groupby ========== */
+const gbCol = document.getElementById('gbCol');
+const gbFn = document.getElementById('gbFn');
+function applyGroupBy(){
+  const col = gbCol.value;
+  const fn = gbFn.value;
+  const groups = {};
+  sales.forEach(r => {
+    const k = r[col];
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(r);
+  });
+  const results = Object.entries(groups).map(([k, arr]) => {
+    let val;
+    if (fn === 'sum') val = arr.reduce((s,r)=>s+r.revenue,0);
+    else if (fn === 'mean') val = arr.reduce((s,r)=>s+r.revenue,0)/arr.length;
+    else if (fn === 'count') val = arr.length;
+    else if (fn === 'sum_units') val = arr.reduce((s,r)=>s+r.units,0);
+    return {k, val};
+  }).sort((a,b) => b.val - a.val);
+  const max = Math.max(...results.map(r => r.val));
+  const fmt = (v) => {
+    if (fn === 'count' || fn === 'sum_units') return v.toLocaleString('en-IN');
+    return fmtINR(v);
+  };
+  document.getElementById('gbViz').innerHTML = results.map(r => `
+    <div class="viz-bar-row">
+      <div class="lbl">${r.k}</div>
+      <div class="viz-bar"><div class="viz-bar-fill" style="width:${(r.val/max*100).toFixed(1)}%"></div></div>
+      <div class="val">${fmt(r.val)}</div>
+    </div>
+  `).join('');
+}
+gbCol.addEventListener('change', applyGroupBy);
+gbFn.addEventListener('change', applyGroupBy);
+applyGroupBy();
+
+/* ========== LESSON 6 — pivot ========== */
+const pvIdx = document.getElementById('pvIdx');
+const pvCol = document.getElementById('pvCol');
+const pvVal = document.getElementById('pvVal');
+
+function applyPivot(){
+  const idxKey = pvIdx.value;
+  const colKey = pvCol.value;
+  const valKey = pvVal.value;
+  if (idxKey === colKey){
+    document.getElementById('pvOut').innerHTML = `<div style="padding:1.2rem;text-align:center;color:var(--red);font-size:.85rem;background:#FDF1F1;border-radius:8px">⚠ Rows and Columns can't be the same field. Pick different ones.</div>`;
+    return;
+  }
+  const idxVals = [...new Set(sales.map(r => r[idxKey]))];
+  const colVals = [...new Set(sales.map(r => r[colKey]))];
+  const grid = {};
+  idxVals.forEach(i => { grid[i] = {}; colVals.forEach(c => grid[i][c] = 0); });
+  sales.forEach(r => { grid[r[idxKey]][r[colKey]] += r[valKey]; });
+  // intensity: max for color scale
+  const allVals = Object.values(grid).flatMap(row => Object.values(row));
+  const max = Math.max(...allVals);
+  const intensity = v => v === 0 ? 0 : Math.min(4, Math.floor((v/max)*4) + (v/max < 0.25 ? 0 : 1));
+
+  const html = `
+    <table class="pivot-table">
+      <thead><tr>
+        <th class="corner">${idxKey} ↓ / ${colKey} →</th>
+        ${colVals.map(c => `<th>${c}</th>`).join('')}
+      </tr></thead>
+      <tbody>
+        ${idxVals.map(i => `<tr>
+          <th class="row-h row-label">${i}</th>
+          ${colVals.map(c => `<td class="cell" data-intensity="${intensity(grid[i][c])}">${grid[i][c]>0?(valKey==='revenue'?fmtINR(grid[i][c]):grid[i][c].toLocaleString('en-IN')):'—'}</td>`).join('')}
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+  document.getElementById('pvOut').innerHTML = html;
+}
+pvIdx.addEventListener('change', applyPivot);
+pvCol.addEventListener('change', applyPivot);
+pvVal.addEventListener('change', applyPivot);
+applyPivot();
+
+/* ========== LESSON 7 — merge ========== */
+const mergeLeft = [
+  {date:'2024-01-05', store:'P01', revenue:16800},
+  {date:'2024-01-12', store:'P02', revenue:21900},
+  {date:'2024-02-14', store:'P03', revenue:24400},
+  {date:'2024-03-05', store:'P04', revenue:13700},
+  {date:'2024-06-10', store:'P05', revenue: 5500} // P05 not in stores!
+];
+const mergeRight = [
+  {store:'P01', name:'Bandra Books', manager:'Priya Singh'},
+  {store:'P02', name:'CP Chapter',   manager:'Aarav Mehta'},
+  {store:'P03', name:'Indira Reads', manager:'Rohan Kapoor'},
+  {store:'P04', name:'Koregaon Co.', manager:'Sneha Pillai'},
+  {store:'P06', name:'Salt Lake Lit',manager:'Vikram Joshi'} // P06 not in sales!
+];
+
+function renderMergeSide(target, data, keyCol){
+  document.getElementById(target).innerHTML = data.map(r => `
+    <tr>${Object.keys(r).map(k => `<td class="${k===keyCol?'key':''}">${r[k]}</td>`).join('')}</tr>
+  `).join('');
+}
+renderMergeSide('mergeLeftBody', mergeLeft, 'store');
+renderMergeSide('mergeRightBody', mergeRight, 'store');
+
+function doMerge(how){
+  const leftKeys = new Set(mergeLeft.map(r => r.store));
+  const rightKeys = new Set(mergeRight.map(r => r.store));
+  const allKeys = new Set([...leftKeys, ...rightKeys]);
+
+  let rows = [];
+  let note = '';
+
+  if (how === 'inner'){
+    mergeLeft.forEach(l => {
+      const r = mergeRight.find(x => x.store === l.store);
+      if (r) rows.push({...l, ...r});
+    });
+    note = '<strong>inner</strong> — keeps only stores that appear in <em>both</em> tables. P05 (no match in stores) and P06 (no match in sales) are silently dropped.';
+  } else if (how === 'left'){
+    mergeLeft.forEach(l => {
+      const r = mergeRight.find(x => x.store === l.store);
+      rows.push({...l, name: r?r.name:'NaN', manager: r?r.manager:'NaN'});
+    });
+    note = '<strong>left</strong> — every row from sales is kept. P05 stays with NaN in name/manager — alerting you to a missing registry entry.';
+  } else if (how === 'right'){
+    mergeRight.forEach(r => {
+      const l = mergeLeft.find(x => x.store === r.store);
+      rows.push({date: l?l.date:'NaN', store: r.store, revenue: l?l.revenue:'NaN', name:r.name, manager:r.manager});
+    });
+    note = '<strong>right</strong> — every store from the stores table is kept. P06 (registered but no sales yet) shows up with NaN sales.';
+  } else if (how === 'outer'){
+    allKeys.forEach(k => {
+      const l = mergeLeft.find(x => x.store === k);
+      const r = mergeRight.find(x => x.store === k);
+      rows.push({
+        date: l?l.date:'NaN', store: k, revenue: l?l.revenue:'NaN',
+        name: r?r.name:'NaN', manager: r?r.manager:'NaN'
+      });
+    });
+    note = '<strong>outer</strong> — every row from <em>both</em> tables. Most rows, most NaNs. Useful for audits: "show me every store, whether it has sales or not."';
+  }
+
+  document.getElementById('mergeResultBody').innerHTML = rows.map(r => `
+    <tr>${['date','store','revenue','name','manager'].map(k => {
+      const v = r[k];
+      const isNaN = v === 'NaN';
+      return `<td class="${k==='store'?'key':''}" style="${isNaN?'color:#9597A6;font-style:italic':''}">${typeof v === 'number' ? v.toLocaleString('en-IN') : v}</td>`;
+    }).join('')}</tr>
+  `).join('');
+  document.getElementById('mergeShape').textContent = `(${rows.length} rows)`;
+  document.getElementById('mergeNote').innerHTML = note;
+}
+
+document.querySelectorAll('.merge-type-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.merge-type-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    doMerge(b.dataset.how);
+  });
+});
+doMerge('inner');
+</script>
+</body>
+</html>

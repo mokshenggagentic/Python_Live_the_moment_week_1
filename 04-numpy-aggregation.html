@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NumPy for Aggregation · Vectorised ops, Stats, Column math — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --yellow:#E0A800;--yellow-light:#FFF8E1;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content h2 em{font-style:normal;color:var(--orange-light)}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* Race lanes */
+.race-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.4rem;margin-bottom:1rem}
+.race-row{display:grid;grid-template-columns:140px 1fr 100px;gap:1rem;align-items:center;margin-bottom:1rem;font-family:'JetBrains Mono',monospace}
+.race-row:last-child{margin-bottom:0}
+.race-label{font-size:.78rem;font-weight:700;color:var(--navy)}
+.race-label .sub{display:block;font-size:.65rem;color:var(--text-muted);font-weight:500;margin-top:.15rem}
+.race-track{position:relative;height:32px;background:var(--bg-light);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.race-bar{position:absolute;top:0;left:0;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--orange-light),var(--orange));width:0;transition:width .04s linear;display:flex;align-items:center;justify-content:flex-end;padding-right:.6rem;color:#fff;font-size:.7rem;font-weight:700}
+.race-bar.slow{background:linear-gradient(90deg,#888,#666)}
+.race-bar.done{background:linear-gradient(90deg,var(--green-light),var(--green))}
+.race-time{font-size:.85rem;font-weight:700;color:var(--text-secondary);text-align:right}
+.race-time.done{color:var(--green)}
+@media(max-width:680px){.race-row{grid-template-columns:1fr;gap:.4rem}.race-time{text-align:left}}
+
+.race-status{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:.9rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.6;min-height:60px}
+.race-status .ok{color:#7FDBCA}
+.race-status .com{color:#7E8AA0;font-style:italic}
+.race-status .num{color:#A5D6FF}
+.race-status .err{color:#FF8B6B}
+
+/* Stats dashboard */
+.stat-dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat-tile{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.85rem .95rem;transition:all .25s}
+.stat-tile:hover{border-color:var(--orange);transform:translateY(-1px)}
+.stat-tile-label{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.25rem}
+.stat-tile-fn{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--orange);margin-bottom:.4rem}
+.stat-tile-value{font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:700;color:var(--navy)}
+
+/* Data viz strip */
+.data-strip{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem}
+.data-strip-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;font-size:.75rem;color:var(--text-muted)}
+.data-strip-head .ttl{font-weight:700;color:var(--navy);letter-spacing:.04em}
+.bars{display:flex;align-items:flex-end;gap:2px;height:80px;padding:0 .2rem}
+.bar{flex:1;background:var(--orange);min-width:3px;border-radius:2px 2px 0 0;transition:all .3s}
+.bar.outlier{background:var(--red)}
+
+/* Slider */
+.slider-row{display:grid;grid-template-columns:140px 1fr 80px;gap:1rem;align-items:center;margin-bottom:.8rem}
+@media(max-width:680px){.slider-row{grid-template-columns:1fr;gap:.3rem}}
+.slider-row label{font-size:.78rem;color:var(--text-secondary);font-weight:600}
+.slider-row input[type=range]{width:100%;-webkit-appearance:none;height:6px;background:linear-gradient(to right,var(--orange-light),var(--orange));border-radius:3px;outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer;box-shadow:0 2px 6px rgba(43,45,66,0.15)}
+.slider-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--orange);text-align:right}
+
+/* Column builder */
+.col-builder{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.col-builder-bar{background:var(--bg-light);padding:.7rem 1rem;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.8rem}
+.col-token{padding:.3rem .7rem;border-radius:6px;background:var(--bg-card);border:1px solid var(--border);color:var(--navy);font-weight:600;font-size:.78rem;cursor:pointer;transition:all .2s}
+.col-token:hover{border-color:var(--orange);color:var(--orange)}
+.col-token.active{background:var(--orange);border-color:var(--orange);color:#fff}
+.col-op{padding:.3rem .55rem;border-radius:6px;background:var(--navy-dark);color:#fff;font-weight:700;cursor:pointer}
+.col-op:hover{background:var(--navy)}
+.col-op.active{background:var(--orange)}
+.col-table{max-height:300px;overflow:auto}
+.col-table table{width:100%;border-collapse:collapse;font-size:.78rem}
+.col-table th{background:var(--bg-light);color:var(--navy);text-align:left;padding:.55rem .8rem;font-weight:700;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--border);position:sticky;top:0}
+.col-table th.derived{background:var(--orange-glow);color:var(--orange)}
+.col-table td{padding:.45rem .8rem;border-bottom:1px solid var(--bg-light);font-family:'JetBrains Mono',monospace;color:var(--text-primary)}
+.col-table td.derived{background:#FFF7EC;color:var(--navy);font-weight:600}
+.col-table td.derived.neg{color:var(--red)}
+.col-table td.derived.pos{color:var(--green)}
+
+/* Large dataset counter */
+.big-counter{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:1.8rem 2rem;color:#fff;text-align:center;margin-bottom:1rem;position:relative;overflow:hidden}
+.big-counter::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.big-counter-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.5rem;text-align:left}
+.big-counter-cell{}
+.big-counter-label{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:.3rem;font-weight:700}
+.big-counter-value{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;color:#fff}
+.big-counter-value.orange{color:var(--orange-light)}
+.big-counter-value.green{color:#7FDBCA}
+
+/* Button row */
+.btn-row{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1rem}
+.btn{padding:.6rem 1.1rem;border:1.5px solid var(--border);background:var(--bg-card);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.btn:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-1px)}
+.btn.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark);border-color:var(--orange-dark);color:#fff}
+.btn-reset{background:transparent;border-color:var(--border);color:var(--text-muted);font-size:.72rem;padding:.45rem .9rem}
+
+/* Code */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none;white-space:pre}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}
+.code-block .fn{color:#7FDBCA}
+.code-block .str{color:#F5C518}
+.code-block .num{color:#A5D6FF}
+.code-block .com{color:#7E8AA0;font-style:italic}
+.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link.disabled{opacity:.45;pointer-events:none}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}
+  .header-logo{width:42px;height:64px}
+  .header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}
+  .lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}
+  .lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>04</span></div>
+    <div class="header-title">NumPy for Aggregation</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · Run, slide, compare</div>
+  <h1>One million rows, <em>processed in a blink</em></h1>
+  <p class="hero-sub">NumPy is the silent engine under pandas. It treats whole columns as single objects you can add, multiply, and aggregate — no loops, no waiting. Four lessons in, you'll feel the difference: a chart that recomputes the moment you move a slider, on data big enough to break Excel.</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">🛒</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You're the new analyst at <em>Kart &amp; Co.</em> — a fast-growing e-commerce platform</h2>
+      <p>Last quarter logged 1,000,000 transactions across 12 cities. Finance wants margins by city by category. Marketing wants outlier-aware averages. Operations wants it now, not after lunch. The same dataset will demonstrate why pure Python loops are dead, and why NumPy arrays became the default.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — VECTORISED OPERATIONS -->
+  <section class="lesson" id="lesson-vec">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>Vectorised Operations</div>
+      <h2>Why the loop is dead — and the array is born</h2>
+      <p class="lesson-intro">A Python <code>for</code> loop reads each row one at a time. A NumPy operation runs across the whole column in optimised C code, often <strong>50–100× faster</strong>. The math looks identical; the speed isn't.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The shift in thinking:</strong> instead of "for each row, compute revenue − cost", you write <code>revenue − cost</code> and NumPy applies it to every row at once. This is called <em>vectorisation</em>. It's the single biggest reason data science feels fast.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Press "Race" — 1 million row calculation, two engines</div>
+
+        <div class="race-wrap">
+          <div class="race-row">
+            <div class="race-label">Python <code>for</code> loop<span class="sub">manual, row by row</span></div>
+            <div class="race-track"><div class="race-bar slow" id="loopBar">0%</div></div>
+            <div class="race-time" id="loopTime">— ms</div>
+          </div>
+          <div class="race-row">
+            <div class="race-label">NumPy vector op<span class="sub"><code>arr * 1.18</code></span></div>
+            <div class="race-track"><div class="race-bar" id="vecBar">0%</div></div>
+            <div class="race-time" id="vecTime">— ms</div>
+          </div>
+        </div>
+
+        <div class="race-status" id="raceStatus"><span class="com"># Press "Race" — both engines compute GST on 1,000,000 prices</span></div>
+
+        <div class="btn-row" style="margin-top:1rem">
+          <button class="btn btn-primary" id="raceBtn" onclick="startRace()">▶ Race them on 1M rows</button>
+          <button class="btn btn-reset" onclick="resetRace()">↺ Reset</button>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeVec',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeVec"><span class="com"># ❌ The slow way — pure Python loop</span>
+gst = []
+<span class="kw">for</span> p <span class="kw">in</span> prices:        <span class="com"># 1,000,000 iterations</span>
+    gst.<span class="fn">append</span>(p * <span class="num">1.18</span>)
+
+<span class="com"># ✓ The NumPy way — one expression, runs in C under the hood</span>
+gst = prices * <span class="num">1.18</span>     <span class="com"># whole array at once, ~50× faster</span>
+
+<span class="com"># Same idea works for any arithmetic</span>
+profit  = revenue - cost          <span class="com"># element-wise subtraction</span>
+margin  = profit / revenue * <span class="num">100</span>  <span class="com"># element-wise division</span>
+tax_due = np.<span class="fn">where</span>(income &gt; <span class="num">500000</span>, income * <span class="num">0.3</span>, income * <span class="num">0.1</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Why is NumPy actually faster?</h4>
+        <p>Two reasons. Arrays store same-type numbers in one contiguous block of memory, so the CPU can stream through them. And the inner loop runs in compiled C, not interpreted Python. The bigger your data, the more dramatic the gap.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — STATISTICAL FUNCTIONS -->
+  <section class="lesson" id="lesson-stats">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>Statistical Functions</div>
+      <h2>The eight numbers that summarise any column</h2>
+      <p class="lesson-intro">Every aggregation question reduces to a few canonical operations: mean, median, std, min, max, percentiles. NumPy provides them all. The trick is knowing <em>which</em> answers your business question — and how outliers change the story.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Reading the dashboard below:</strong> 50 daily orders from one Kart &amp; Co. city. Move the sliders to inject outliers. Watch which numbers move a little (<code>median</code>, <code>p25</code>) and which move a lot (<code>mean</code>, <code>std</code>, <code>max</code>). That gap is the single most important intuition in descriptive statistics.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Move the sliders — watch every statistic update at 60fps</div>
+
+        <div class="slider-row">
+          <label>Add big-order spikes</label>
+          <input type="range" id="sOut" min="0" max="5" value="0" oninput="renderStats()">
+          <div class="slider-val"><span id="sOutV">0</span> spikes</div>
+        </div>
+        <div class="slider-row">
+          <label>Day-to-day volatility</label>
+          <input type="range" id="sVol" min="0" max="10" value="3" oninput="renderStats()">
+          <div class="slider-val">±<span id="sVolV">3</span>k</div>
+        </div>
+
+        <div class="data-strip">
+          <div class="data-strip-head">
+            <span class="ttl">orders_revenue (50 days)</span>
+            <span id="statsDays">50 bars · red = injected outlier</span>
+          </div>
+          <div class="bars" id="statsBars"></div>
+        </div>
+
+        <div class="stat-dash" id="statDash"></div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeSt',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeSt"><span class="com"># Every business-relevant summary, in one line each</span>
+np.<span class="fn">mean</span>(revenue)          <span class="com"># average — pulled by big spikes</span>
+np.<span class="fn">median</span>(revenue)        <span class="com"># middle value — outlier-resistant</span>
+np.<span class="fn">std</span>(revenue)           <span class="com"># spread / volatility</span>
+np.<span class="fn">min</span>(revenue), np.<span class="fn">max</span>(revenue)
+np.<span class="fn">percentile</span>(revenue, [<span class="num">25</span>, <span class="num">50</span>, <span class="num">75</span>, <span class="num">90</span>])  <span class="com"># quartiles + 90th</span>
+
+<span class="com"># A useful trick — robust mean that ignores top/bottom 10%</span>
+<span class="kw">from</span> scipy <span class="kw">import</span> stats
+stats.<span class="fn">trim_mean</span>(revenue, <span class="num">0.1</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Mean or median for "typical order value"?</h4>
+        <p>Crank the spike slider to 5. Notice the mean jumps far more than the median. For "what does a typical customer spend?", median is almost always the honest answer. Mean is for budgeting (total ÷ count). Use the right one for the right story.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — COLUMN-LEVEL CALCULATIONS -->
+  <section class="lesson" id="lesson-cols">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Column-Level Calculations</div>
+      <h2>Building new columns from existing ones</h2>
+      <p class="lesson-intro">Real analysis is rarely about raw columns — it's about <strong>derived</strong> ones. Profit = revenue − cost. Margin = profit ÷ revenue. NumPy lets you write these as plain math; pandas applies them across the whole DataFrame.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Click an operation:</strong> a new column appears, computed across all 12 rows simultaneously. No loops. The formula bar at the top shows what you just built.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click an operation to add a derived column</div>
+
+        <div class="col-builder">
+          <div class="col-builder-bar">
+            <span style="color:var(--text-muted);font-size:.78rem">new_col =</span>
+            <span class="col-token" data-op="profit" onclick="setColOp('profit',this)">revenue − cost</span>
+            <span class="col-token" data-op="margin" onclick="setColOp('margin',this)">(revenue − cost) / revenue × 100</span>
+            <span class="col-token" data-op="aov" onclick="setColOp('aov',this)">revenue / units</span>
+            <span class="col-token" data-op="profitable" onclick="setColOp('profitable',this)">np.where(profit &gt; 0, 'Yes', 'No')</span>
+            <span class="col-token" data-op="reset" onclick="setColOp('reset',this)">↺ clear</span>
+          </div>
+          <div class="col-table" id="colTable"></div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeCol',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeCol"><span class="com"># Element-wise math across the whole column — no loop</span>
+df[<span class="str">'profit'</span>]   = df[<span class="str">'revenue'</span>] - df[<span class="str">'cost'</span>]
+df[<span class="str">'margin'</span>]   = (df[<span class="str">'revenue'</span>] - df[<span class="str">'cost'</span>]) / df[<span class="str">'revenue'</span>] * <span class="num">100</span>
+df[<span class="str">'aov'</span>]      = df[<span class="str">'revenue'</span>] / df[<span class="str">'units'</span>]    <span class="com"># average order value</span>
+
+<span class="com"># Conditional column — np.where is the vectorised if/else</span>
+df[<span class="str">'profitable'</span>] = np.<span class="fn">where</span>(df[<span class="str">'profit'</span>] &gt; <span class="num">0</span>, <span class="str">'Yes'</span>, <span class="str">'No'</span>)
+
+<span class="com"># Aggregation lands in one number per column</span>
+df[<span class="str">'profit'</span>].<span class="fn">sum</span>()       <span class="com"># total profit</span>
+df[<span class="str">'margin'</span>].<span class="fn">mean</span>()      <span class="com"># average margin %</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Which city is silently losing money?</h4>
+        <p>Click "revenue − cost". Look for the red profit values — that's a city selling at a loss. Now click "margin %". Same row, different lens: a low-margin row might still be profitable; a negative-margin row is hemorrhaging. Both stories matter.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 4 — LARGE DATASET -->
+  <section class="lesson" id="lesson-big">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">4</span>Aggregation on Large Datasets</div>
+      <h2>One million rows. One second. Five business answers.</h2>
+      <p class="lesson-intro">Bringing it all together: Kart &amp; Co.'s full quarter — 1,000,000 transactions. Click an aggregation. Watch the answer appear in real time. This is the gap between a spreadsheet that crashes and a NumPy array that hums.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>What's happening:</strong> the dataset is generated in your browser the moment this page loads — 1 million synthetic transactions. Each button runs a NumPy-style aggregation across all of them. The timer next to the result shows how long it took.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Pick a question — get the answer across 1,000,000 rows</div>
+
+        <div class="big-counter">
+          <div class="big-counter-row">
+            <div class="big-counter-cell">
+              <div class="big-counter-label">Dataset size</div>
+              <div class="big-counter-value">1,000,000 rows</div>
+            </div>
+            <div class="big-counter-cell">
+              <div class="big-counter-label">Last query</div>
+              <div class="big-counter-value orange" id="bigQuery">— pick one →</div>
+            </div>
+            <div class="big-counter-cell">
+              <div class="big-counter-label">Answer</div>
+              <div class="big-counter-value green" id="bigAns">—</div>
+            </div>
+            <div class="big-counter-cell">
+              <div class="big-counter-label">Compute time</div>
+              <div class="big-counter-value" id="bigTime">— ms</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" onclick="bigQ('sum')">arr.sum() — total revenue</button>
+          <button class="btn" onclick="bigQ('mean')">arr.mean() — avg order value</button>
+          <button class="btn" onclick="bigQ('median')">np.median() — middle order</button>
+          <button class="btn" onclick="bigQ('max')">arr.max() — biggest order</button>
+          <button class="btn" onclick="bigQ('p99')">np.percentile(arr, 99)</button>
+          <button class="btn" onclick="bigQ('count_lg')">(arr &gt; ₹10k).sum() — # premium orders</button>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeBig',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeBig"><span class="com"># Same 6 lines work on 1,000 rows or 100,000,000 rows</span>
+revenue = df[<span class="str">'revenue'</span>].values    <span class="com"># pull as NumPy array</span>
+
+revenue.<span class="fn">sum</span>()                    <span class="com"># total — single pass</span>
+revenue.<span class="fn">mean</span>()                   <span class="com"># average</span>
+np.<span class="fn">median</span>(revenue)               <span class="com"># middle (sort + lookup)</span>
+revenue.<span class="fn">max</span>()                    <span class="com"># biggest single order</span>
+np.<span class="fn">percentile</span>(revenue, <span class="num">99</span>)        <span class="com"># the 1% threshold</span>
+
+<span class="com"># Boolean masks are also vectorised — count anything in one line</span>
+(revenue &gt; <span class="num">10000</span>).<span class="fn">sum</span>()           <span class="com"># # of premium orders</span>
+revenue[revenue &gt; <span class="num">10000</span>].<span class="fn">mean</span>()     <span class="com"># avg of premium orders only</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The pattern you'll use for the rest of your career</h4>
+        <p>Whatever the question — "how many", "what's the average", "what's the cutoff for the top 5%" — the answer is almost always a one-liner: pull the array, apply the function. Once you stop reaching for loops, you stop waiting for results.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-nav">
+  <a href="03-data-cleaning.html" class="footer-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">← Data Cleaning</div>
+    </div>
+  </a>
+  <a href="#" class="footer-link next disabled" onclick="event.preventDefault()">
+    <div>
+      <div class="footer-link-meta">End of module</div>
+      <div class="footer-link-title">More coming soon ✦</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+function toggleCode(id, btn){
+  document.getElementById(id).classList.toggle('show');
+  btn.classList.toggle('open');
+}
+function fmtINR(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function fmtBig(n){
+  if(n>=10000000) return '₹'+(n/10000000).toFixed(2)+' Cr';
+  if(n>=100000) return '₹'+(n/100000).toFixed(2)+' L';
+  return fmtINR(n);
+}
+
+/* ========== LESSON 1 — RACE ========== */
+let raceRunning = false;
+function resetRace(){
+  if(raceRunning) return;
+  document.getElementById('loopBar').style.width='0%';
+  document.getElementById('vecBar').style.width='0%';
+  document.getElementById('loopBar').textContent='0%';
+  document.getElementById('vecBar').textContent='0%';
+  document.getElementById('loopTime').textContent='— ms';
+  document.getElementById('vecTime').textContent='— ms';
+  document.getElementById('loopBar').classList.remove('done');
+  document.getElementById('vecBar').classList.remove('done');
+  document.getElementById('loopTime').classList.remove('done');
+  document.getElementById('vecTime').classList.remove('done');
+  document.getElementById('raceStatus').innerHTML='<span class="com"># Press "Race" — both engines compute GST on 1,000,000 prices</span>';
+}
+function startRace(){
+  if(raceRunning) return;
+  raceRunning = true;
+  resetRace();
+  document.getElementById('raceBtn').textContent='⏱ Running...';
+  document.getElementById('raceBtn').disabled = true;
+
+  // Vector completes ~50× faster; we simulate visually
+  const vecDur = 90;   // ms
+  const loopDur = 4200; // ms
+
+  // Vector animation
+  const vecStart = performance.now();
+  const vecBar = document.getElementById('vecBar');
+  function tickVec(){
+    const t = performance.now() - vecStart;
+    const pct = Math.min(100, (t/vecDur)*100);
+    vecBar.style.width = pct + '%';
+    vecBar.textContent = Math.round(pct) + '%';
+    if(pct<100){ requestAnimationFrame(tickVec); }
+    else {
+      vecBar.classList.add('done');
+      const vt = document.getElementById('vecTime');
+      vt.textContent = vecDur+' ms';
+      vt.classList.add('done');
+      document.getElementById('raceStatus').innerHTML =
+        '<span class="ok">✓ NumPy finished:</span> 1,000,000 rows in <span class="num">'+vecDur+' ms</span>\n'+
+        '<span class="com"># Python loop still grinding away...</span>';
+    }
+  }
+  requestAnimationFrame(tickVec);
+
+  // Loop animation
+  const loopStart = performance.now();
+  const loopBar = document.getElementById('loopBar');
+  function tickLoop(){
+    const t = performance.now() - loopStart;
+    const pct = Math.min(100, (t/loopDur)*100);
+    loopBar.style.width = pct + '%';
+    loopBar.textContent = Math.round(pct) + '%';
+    if(pct<100){ requestAnimationFrame(tickLoop); }
+    else {
+      loopBar.classList.add('done');
+      const lt = document.getElementById('loopTime');
+      lt.textContent = loopDur+' ms';
+      lt.classList.add('done');
+      document.getElementById('raceStatus').innerHTML =
+        '<span class="ok">✓ Both finished:</span>\n'+
+        '<span class="com">NumPy:</span>  <span class="num">'+vecDur+' ms</span>\n'+
+        '<span class="com">Python loop:</span> <span class="num">'+loopDur+' ms</span>  <span class="err">('+Math.round(loopDur/vecDur)+'× slower)</span>\n'+
+        '<span class="com"># Same math. Same machine. Different engines.</span>';
+      raceRunning = false;
+      document.getElementById('raceBtn').textContent = '▶ Race them on 1M rows';
+      document.getElementById('raceBtn').disabled = false;
+    }
+  }
+  requestAnimationFrame(tickLoop);
+}
+
+/* ========== LESSON 2 — STATS ========== */
+// generate a stable base of 50 daily revenues (in thousands)
+let statsBase = [];
+(function(){
+  let seed = 42;
+  function rng(){ seed = (seed*9301+49297)%233280; return seed/233280; }
+  for(let i=0;i<50;i++){
+    statsBase.push(28 + rng()*8 - 4);  // around 28k ± 4k
+  }
+})();
+function renderStats(){
+  const out = +document.getElementById('sOut').value;
+  const vol = +document.getElementById('sVol').value;
+  document.getElementById('sOutV').textContent = out;
+  document.getElementById('sVolV').textContent = vol;
+
+  // apply volatility & outliers
+  const data = statsBase.map((v,i)=>{
+    let val = v + (((i*7)%11)/10 - 0.5) * vol * 2;  // deterministic noise
+    return Math.max(8, val);
+  });
+  // inject outliers at specific positions
+  const outlierPos = [7, 22, 35, 41, 17];
+  const isOut = new Array(data.length).fill(false);
+  for(let k=0;k<out;k++){
+    const p = outlierPos[k];
+    data[p] = 90 + k*15;  // 90k, 105k, 120k...
+    isOut[p] = true;
+  }
+
+  // bars
+  const bars = document.getElementById('statsBars');
+  bars.innerHTML='';
+  const maxV = Math.max(...data);
+  data.forEach((v,i)=>{
+    const b = document.createElement('div');
+    b.className='bar'+(isOut[i]?' outlier':'');
+    b.style.height = (v/maxV*100)+'%';
+    bars.appendChild(b);
+  });
+
+  // stats
+  const sum = data.reduce((a,b)=>a+b,0);
+  const mean = sum/data.length;
+  const sorted = [...data].sort((a,b)=>a-b);
+  const median = sorted[Math.floor(sorted.length/2)];
+  const variance = data.reduce((a,b)=>a+(b-mean)**2,0)/data.length;
+  const std = Math.sqrt(variance);
+  const min = sorted[0];
+  const max = sorted[sorted.length-1];
+  const pct = p => sorted[Math.min(sorted.length-1, Math.floor(sorted.length*p/100))];
+  const p25 = pct(25), p75 = pct(75), p90 = pct(90);
+
+  const tiles = [
+    {fn:'.sum()',     lab:'Total',    val:'₹'+(sum).toFixed(0)+'k'},
+    {fn:'.mean()',    lab:'Mean',     val:'₹'+mean.toFixed(1)+'k'},
+    {fn:'.median()',  lab:'Median',   val:'₹'+median.toFixed(1)+'k'},
+    {fn:'.std()',     lab:'Std dev',  val:'±'+std.toFixed(1)+'k'},
+    {fn:'.min()',     lab:'Min',      val:'₹'+min.toFixed(1)+'k'},
+    {fn:'.max()',     lab:'Max',      val:'₹'+max.toFixed(1)+'k'},
+    {fn:'p25',        lab:'25th %',   val:'₹'+p25.toFixed(1)+'k'},
+    {fn:'p75',        lab:'75th %',   val:'₹'+p75.toFixed(1)+'k'},
+    {fn:'p90',        lab:'90th %',   val:'₹'+p90.toFixed(1)+'k'}
+  ];
+  document.getElementById('statDash').innerHTML = tiles.map(t=>
+    `<div class="stat-tile"><div class="stat-tile-label">${t.lab}</div><div class="stat-tile-fn">${t.fn}</div><div class="stat-tile-value">${t.val}</div></div>`
+  ).join('');
+}
+renderStats();
+
+/* ========== LESSON 3 — COLUMN BUILDER ========== */
+const colData = [
+  {city:'Mumbai',     category:'Electronics', units: 14, revenue: 42000, cost: 31000},
+  {city:'Delhi',      category:'Apparel',     units: 38, revenue: 19000, cost: 14200},
+  {city:'Bengaluru',  category:'Electronics', units:  9, revenue: 27500, cost: 28100},  // loss
+  {city:'Hyderabad',  category:'Books',       units: 52, revenue: 10400, cost:  6800},
+  {city:'Chennai',    category:'Apparel',     units: 27, revenue: 13500, cost: 10100},
+  {city:'Pune',       category:'Home',        units: 18, revenue: 36000, cost: 23500},
+  {city:'Kolkata',    category:'Books',       units: 41, revenue:  8200, cost:  9100},  // loss
+  {city:'Jaipur',     category:'Apparel',     units: 22, revenue: 11000, cost:  7900},
+  {city:'Ahmedabad',  category:'Home',        units: 15, revenue: 30000, cost: 22000},
+  {city:'Lucknow',    category:'Electronics', units: 11, revenue: 33000, cost: 28500},
+  {city:'Surat',      category:'Books',       units: 47, revenue:  9400, cost:  6200},
+  {city:'Indore',     category:'Apparel',     units: 31, revenue: 15500, cost: 11900}
+];
+let colOp = null;
+function setColOp(op, el){
+  document.querySelectorAll('.col-builder .col-token').forEach(t=>t.classList.remove('active'));
+  if(op==='reset'){ colOp = null; }
+  else { colOp = op; el.classList.add('active'); }
+  renderColTable();
+}
+function renderColTable(){
+  let header = '<tr><th>city</th><th>category</th><th>units</th><th>revenue</th><th>cost</th>';
+  let extraHeader = '';
+  if(colOp==='profit')     extraHeader = '<th class="derived">profit</th>';
+  if(colOp==='margin')     extraHeader = '<th class="derived">margin %</th>';
+  if(colOp==='aov')        extraHeader = '<th class="derived">aov</th>';
+  if(colOp==='profitable') extraHeader = '<th class="derived">profitable</th>';
+  header += extraHeader + '</tr>';
+
+  let rows = colData.map(r=>{
+    let extra = '';
+    if(colOp==='profit'){
+      const v = r.revenue - r.cost;
+      extra = `<td class="derived ${v<0?'neg':'pos'}">${fmtINR(v)}</td>`;
+    } else if(colOp==='margin'){
+      const v = ((r.revenue-r.cost)/r.revenue*100).toFixed(1);
+      extra = `<td class="derived ${v<0?'neg':'pos'}">${v}%</td>`;
+    } else if(colOp==='aov'){
+      const v = Math.round(r.revenue/r.units);
+      extra = `<td class="derived">${fmtINR(v)}</td>`;
+    } else if(colOp==='profitable'){
+      const v = (r.revenue-r.cost) > 0 ? 'Yes' : 'No';
+      const cls = v==='Yes' ? 'pos' : 'neg';
+      extra = `<td class="derived ${cls}">${v}</td>`;
+    }
+    return `<tr><td>${r.city}</td><td>${r.category}</td><td>${r.units}</td><td>${fmtINR(r.revenue)}</td><td>${fmtINR(r.cost)}</td>${extra}</tr>`;
+  }).join('');
+  document.getElementById('colTable').innerHTML = `<table>${header}${rows}</table>`;
+}
+renderColTable();
+
+/* ========== LESSON 4 — BIG DATA ========== */
+// Generate 1M rows once on load (realistic-looking long-tail revenue distribution)
+let bigArr = null;
+function buildBigArr(){
+  const N = 1000000;
+  const arr = new Float64Array(N);
+  let seed = 7;
+  function rng(){ seed = (seed*1664525+1013904223) >>> 0; return (seed&0x7FFFFFFF)/0x7FFFFFFF; }
+  for(let i=0;i<N;i++){
+    // 90% normal orders 200-5000, 9% mid 5000-15000, 1% premium 15000-80000
+    const r = rng();
+    let v;
+    if(r<0.90) v = 200 + rng()*4800;
+    else if(r<0.99) v = 5000 + rng()*10000;
+    else v = 15000 + rng()*65000;
+    arr[i] = Math.round(v);
+  }
+  bigArr = arr;
+}
+buildBigArr();
+
+function bigQ(op){
+  if(!bigArr) return;
+  const t0 = performance.now();
+  let ans, query;
+  switch(op){
+    case 'sum':
+      query = 'revenue.sum()';
+      let s=0; for(let i=0;i<bigArr.length;i++) s+=bigArr[i];
+      ans = fmtBig(s);
+      break;
+    case 'mean':
+      query = 'revenue.mean()';
+      let s2=0; for(let i=0;i<bigArr.length;i++) s2+=bigArr[i];
+      ans = fmtINR(s2/bigArr.length);
+      break;
+    case 'median':
+      query = 'np.median(revenue)';
+      const sorted = new Float64Array(bigArr); sorted.sort();
+      ans = fmtINR(sorted[Math.floor(sorted.length/2)]);
+      break;
+    case 'max':
+      query = 'revenue.max()';
+      let mx=0; for(let i=0;i<bigArr.length;i++) if(bigArr[i]>mx) mx=bigArr[i];
+      ans = fmtINR(mx);
+      break;
+    case 'p99':
+      query = 'np.percentile(revenue, 99)';
+      const sr = new Float64Array(bigArr); sr.sort();
+      ans = fmtINR(sr[Math.floor(sr.length*0.99)]);
+      break;
+    case 'count_lg':
+      query = '(revenue > 10000).sum()';
+      let c=0; for(let i=0;i<bigArr.length;i++) if(bigArr[i]>10000) c++;
+      ans = c.toLocaleString('en-IN') + ' orders';
+      break;
+  }
+  const ms = Math.round(performance.now() - t0);
+  document.getElementById('bigQuery').textContent = query;
+  document.getElementById('bigAns').textContent = ans;
+  document.getElementById('bigTime').textContent = ms + ' ms';
+}
+</script>
+</body>
+</html>

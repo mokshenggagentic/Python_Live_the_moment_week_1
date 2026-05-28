@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Review · Functions, Lists, Dicts, Errors — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+/* ─── HEADER ─── */
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+/* ─── HERO ─── */
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+/* ─── CASE STUDY CARD ─── */
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:700px}
+
+/* ─── LESSON SECTIONS ─── */
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+/* ─── EXPLAIN PANEL ─── */
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+
+/* ─── INTERACTIVE WIDGETS ─── */
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* Function Machine */
+.fn-machine{display:grid;grid-template-columns:1fr auto 1fr;gap:1.2rem;align-items:center}
+@media(max-width:760px){.fn-machine{grid-template-columns:1fr;text-align:center}}
+.fn-inputs{display:flex;flex-direction:column;gap:.9rem}
+.fn-input{background:var(--bg-card);padding:.85rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.fn-input-label{font-size:.72rem;color:var(--text-muted);font-weight:600;margin-bottom:.35rem;display:flex;justify-content:space-between}
+.fn-input-label span{color:var(--orange);font-weight:700;font-family:'JetBrains Mono',monospace}
+.fn-input input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.fn-input input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--border);border-radius:3px}
+.fn-input input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:16px;width:16px;border-radius:50%;background:var(--orange);margin-top:-5px;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,0.15)}
+.fn-input input[type=range]::-moz-range-track{height:6px;background:var(--border);border-radius:3px}
+.fn-input input[type=range]::-moz-range-thumb{height:16px;width:16px;border-radius:50%;background:var(--orange);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,0.15)}
+.fn-box{background:var(--navy-dark);color:#fff;padding:1.4rem 1.2rem;border-radius:var(--radius);text-align:center;position:relative;min-width:180px;box-shadow:var(--shadow-md)}
+.fn-box-icon{font-size:2.2rem;margin-bottom:.4rem;display:block}
+.fn-box-name{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--orange-light);font-weight:600;margin-bottom:.15rem}
+.fn-box-desc{font-size:.7rem;color:rgba(255,255,255,0.55);line-height:1.4}
+.fn-arrow{position:absolute;font-size:1.4rem;color:var(--orange);font-weight:700}
+.fn-output{background:var(--bg-card);padding:1.2rem;border-radius:var(--radius-sm);border:2px solid var(--orange);text-align:center}
+.fn-output-label{font-size:.7rem;color:var(--text-muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
+.fn-output-value{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--orange);line-height:1}
+.fn-output-msg{font-size:.78rem;color:var(--text-secondary);margin-top:.4rem;line-height:1.4}
+
+/* Code Toggle */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}
+.code-block .fn{color:#7FDBCA}
+.code-block .str{color:#F5C518}
+.code-block .num{color:#A5D6FF}
+.code-block .com{color:#7E8AA0;font-style:italic}
+.code-block .var{color:#F5943E}
+
+/* Customer cards (list comp) */
+.cust-controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;padding:1rem 1.2rem;background:var(--bg-card);border-radius:var(--radius-sm);margin-bottom:1.2rem;border:1px solid var(--border)}
+.cust-control{display:flex;align-items:center;gap:.6rem;flex:1;min-width:200px}
+.cust-control label{font-size:.78rem;font-weight:600;color:var(--navy);white-space:nowrap}
+.cust-control input[type=range]{flex:1;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.cust-control input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--border);border-radius:3px}
+.cust-control input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:14px;width:14px;border-radius:50%;background:var(--orange);margin-top:-4.5px;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,0.15)}
+.cust-control input[type=range]::-moz-range-track{height:5px;background:var(--border);border-radius:3px}
+.cust-control input[type=range]::-moz-range-thumb{height:14px;width:14px;border-radius:50%;background:var(--orange);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,0.15)}
+.cust-control .val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--orange);font-weight:700;min-width:55px}
+.cust-control select{padding:.4rem .7rem;border-radius:6px;border:1px solid var(--border);font-family:inherit;font-size:.8rem;background:#fff;cursor:pointer}
+.cust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem}
+.cust-card{background:var(--bg-card);border-radius:10px;padding:.9rem;border:2px solid var(--border);transition:all .3s;position:relative}
+.cust-card.match{border-color:var(--orange);box-shadow:0 4px 14px rgba(232,122,46,0.18);transform:translateY(-3px)}
+.cust-card.dim{opacity:.3;filter:grayscale(.6)}
+.cust-name{font-weight:700;font-size:.85rem;color:var(--navy);margin-bottom:.2rem}
+.cust-meta{font-size:.7rem;color:var(--text-muted);margin-bottom:.4rem}
+.cust-spend{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--orange)}
+.cust-tag{position:absolute;top:.6rem;right:.6rem;width:18px;height:18px;border-radius:50%;background:var(--orange);color:#fff;font-size:.6rem;display:none;align-items:center;justify-content:center;font-weight:700}
+.cust-card.match .cust-tag{display:flex}
+.cust-stats{display:flex;gap:1.5rem;margin-top:1rem;padding:.9rem 1.2rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.cust-stat{flex:1}
+.cust-stat-num{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--orange);line-height:1}
+.cust-stat-label{font-size:.7rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:.25rem}
+
+/* Dict directory */
+.dict-search{padding:.8rem 1rem;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.95rem;width:100%;background:var(--bg-card);margin-bottom:1rem;transition:border-color .2s}
+.dict-search:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-glow)}
+.dict-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:760px){.dict-layout{grid-template-columns:1fr}}
+.dict-panel{background:var(--bg-card);border-radius:var(--radius-sm);padding:1.2rem;border:1px solid var(--border);min-height:240px}
+.dict-panel-title{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.7rem;display:flex;align-items:center;gap:.4rem}
+.dict-entry{padding:.65rem .8rem;border-radius:6px;border:1px solid var(--border);margin-bottom:.45rem;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all .15s}
+.dict-entry:hover{border-color:var(--orange);background:var(--bg-light)}
+.dict-entry.highlight{background:var(--orange-glow);border-color:var(--orange)}
+.dict-entry .k{font-weight:700;color:var(--navy);font-family:'JetBrains Mono',monospace;font-size:.78rem}
+.dict-entry .v{color:var(--text-secondary);font-size:.78rem}
+.dict-result{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem;text-align:center;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dict-result-empty{color:var(--text-muted);font-size:.85rem}
+.dict-result-card{background:var(--bg-card);padding:1.2rem 1.5rem;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow-sm);width:100%;text-align:left;animation:popIn .3s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.dict-result-name{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);margin-bottom:.3rem}
+.dict-result-row{font-size:.82rem;color:var(--text-secondary);margin-bottom:.2rem;display:flex;gap:.5rem}
+.dict-result-row b{color:var(--navy);font-weight:600;min-width:90px;display:inline-block}
+.dict-lookup-info{margin-top:.8rem;padding:.6rem .8rem;background:var(--green-light);color:#2E7D32;font-size:.72rem;border-radius:6px;font-weight:600;display:inline-block}
+
+/* Error handling */
+.err-scene{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:760px){.err-scene{grid-template-columns:1fr}}
+.err-data{background:var(--bg-card);border-radius:var(--radius-sm);padding:1.2rem;border:1px solid var(--border)}
+.err-row{display:flex;justify-content:space-between;align-items:center;padding:.55rem .8rem;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.78rem;margin-bottom:.35rem;background:var(--bg-light);border-left:3px solid var(--border);transition:all .3s}
+.err-row.processing{background:#FFF3E0;border-left-color:var(--orange);animation:pulse-bg 1s}
+@keyframes pulse-bg{0%,100%{background:#FFF3E0}50%{background:#FFE0B2}}
+.err-row.success{background:var(--green-light);border-left-color:var(--green)}
+.err-row.failed{background:var(--red-light);border-left-color:var(--red)}
+.err-row.skipped{background:#FFF8E1;border-left-color:#FBC02D;opacity:.6}
+.err-row .status{font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:4px}
+.err-row.success .status{background:var(--green);color:#fff}
+.err-row.failed .status{background:var(--red);color:#fff}
+.err-row.skipped .status{background:#FBC02D;color:#fff}
+.err-row.processing .status{background:var(--orange);color:#fff}
+.err-controls{display:flex;flex-direction:column;gap:.8rem;background:var(--bg-card);border-radius:var(--radius-sm);padding:1.2rem;border:1px solid var(--border)}
+.err-btn{padding:.85rem 1rem;border-radius:10px;border:none;font-family:inherit;font-weight:600;font-size:.88rem;cursor:pointer;text-align:left;display:flex;align-items:center;gap:.6rem;transition:all .2s}
+.err-btn-danger{background:var(--red-light);color:var(--red);border:1.5px solid #F8B0B3}
+.err-btn-danger:hover{background:var(--red);color:#fff}
+.err-btn-safe{background:var(--green-light);color:#2E7D32;border:1.5px solid #A5D6A7}
+.err-btn-safe:hover{background:var(--green);color:#fff}
+.err-btn-reset{background:var(--bg-light);color:var(--text-secondary);border:1.5px solid var(--border)}
+.err-btn-reset:hover{background:var(--bg);color:var(--navy)}
+.err-summary{margin-top:1rem;padding:.8rem 1rem;background:var(--bg-light);border-radius:8px;font-size:.82rem;color:var(--text-secondary);line-height:1.5;border-left:3px solid var(--orange);min-height:60px}
+.err-summary strong{color:var(--navy)}
+
+/* Try It Yourself */
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+
+/* Footer */
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}
+  .header-logo{width:42px;height:64px}
+  .header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}
+  .lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}
+  .lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER with logo -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>01</span></div>
+    <div class="header-title">Python Review</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · No Code Required</div>
+  <h1>Python without the <em>panic</em></h1>
+  <p class="hero-sub">Functions, list comprehensions, dictionaries, and error handling — explained through a single business case study you can poke, drag, and explore. By the end, you'll see why Python looks the way it does, even if you've never written a line.</p>
+</section>
+
+<!-- CASE STUDY -->
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">☕</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You're the new analyst at "Brew &amp; Bean" — a 40-store coffee chain</h2>
+      <p>HQ just handed you a customer database, an employee roster, and a request: <em>"Find our most loyal customers and reward our top performers."</em> Same dataset runs through every concept below — so you build a real workflow, not isolated examples.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — FUNCTIONS -->
+  <section class="lesson" id="lesson-functions">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>Functions</div>
+      <h2>Reusable machines that turn inputs into outputs</h2>
+      <p class="lesson-intro">A function is a labelled box. You put inputs in, the box does its job, an output comes out. HR needs to calculate <strong>employee bonuses</strong> from monthly sales — let's build that box once and reuse it 40 times (once per store manager).</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> Instead of writing the same bonus calculation forty times for forty store managers, you describe it <em>once</em>. Then Python remembers it forever. Every time you "call" the function, it runs that same logic with different numbers.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Try it — drag the sliders to set a manager's stats</div>
+        <div class="fn-machine">
+          <div class="fn-inputs">
+            <div class="fn-input">
+              <div class="fn-input-label">Monthly sales (₹) <span id="salesVal">2,40,000</span></div>
+              <input type="range" id="salesSlider" min="50000" max="500000" step="10000" value="240000">
+            </div>
+            <div class="fn-input">
+              <div class="fn-input-label">Years at company <span id="yearsVal">3</span></div>
+              <input type="range" id="yearsSlider" min="0" max="15" step="1" value="3">
+            </div>
+            <div class="fn-input">
+              <div class="fn-input-label">Customer rating (1–5) <span id="ratingVal">4.2</span></div>
+              <input type="range" id="ratingSlider" min="1" max="5" step="0.1" value="4.2">
+            </div>
+          </div>
+          <div class="fn-box">
+            <span class="fn-box-icon">⚙️</span>
+            <div class="fn-box-name">calc_bonus()</div>
+            <div class="fn-box-desc">Takes 3 inputs<br>Returns ₹ bonus</div>
+          </div>
+          <div class="fn-output">
+            <div class="fn-output-label">Bonus payable</div>
+            <div class="fn-output-value" id="bonusOut">₹ 24,000</div>
+            <div class="fn-output-msg" id="bonusMsg">Solid performer — base 5% + loyalty boost</div>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeFn',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            Peek at the code (optional)
+          </button>
+          <div class="code-block" id="codeFn">
+<span class="kw">def</span> <span class="fn">calc_bonus</span>(sales, years, rating):
+    <span class="com"># base bonus is 5% of sales</span>
+    bonus = sales * <span class="num">0.05</span>
+    <span class="com"># add 2% per year of service</span>
+    bonus += sales * <span class="num">0.02</span> * years
+    <span class="com"># boost by rating above 4.0</span>
+    <span class="kw">if</span> rating &gt; <span class="num">4.0</span>:
+        bonus *= <span class="num">1.15</span>
+    <span class="kw">return</span> <span class="fn">round</span>(bonus, <span class="num">0</span>)
+
+<span class="com"># call it once for any manager</span>
+<span class="fn">calc_bonus</span>(<span class="num">240000</span>, <span class="num">3</span>, <span class="num">4.2</span>)   <span class="com"># → 24,840</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Push the rating to 4.1 and back to 3.9. What changes — and what stays the same?</h4>
+        <p>You're discovering that the function has a <em>rule</em> baked in: above 4.0 triggers a 15% multiplier. That's logic written once, applied everywhere. If HR changes the rule next quarter, you update one line — not 40 reports.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — LIST COMPREHENSIONS -->
+  <section class="lesson" id="lesson-listcomp">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>List Comprehensions</div>
+      <h2>Filter or transform a whole list in one elegant line</h2>
+      <p class="lesson-intro">Marketing needs the list of customers who spent more than ₹X in the last 90 days — to send them a "thank you" voucher. You have 12 customers below. Move the slider and watch Python's filter run in real time.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> "Go through every customer, keep only the ones where spend is above the threshold." That sentence — that's literally what a list comprehension says, just in Python's shorthand.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Try it — set thresholds, see who qualifies</div>
+        <div class="cust-controls">
+          <div class="cust-control">
+            <label>Min spend ≥</label>
+            <input type="range" id="minSpend" min="0" max="20000" step="500" value="6000">
+            <span class="val" id="minSpendVal">₹6,000</span>
+          </div>
+          <div class="cust-control">
+            <label>City</label>
+            <select id="cityFilter">
+              <option value="">All cities</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Pune">Pune</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cust-grid" id="custGrid"></div>
+
+        <div class="cust-stats">
+          <div class="cust-stat">
+            <div class="cust-stat-num" id="matchCount">7</div>
+            <div class="cust-stat-label">Customers qualify</div>
+          </div>
+          <div class="cust-stat">
+            <div class="cust-stat-num" id="matchAvg">₹ 11,200</div>
+            <div class="cust-stat-label">Average spend (qualifiers)</div>
+          </div>
+          <div class="cust-stat">
+            <div class="cust-stat-num" id="matchTotal">₹ 78,400</div>
+            <div class="cust-stat-label">Total voucher liability</div>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeLC',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the one-liner that does this
+          </button>
+          <div class="code-block" id="codeLC">
+<span class="com"># the "long way" (works, but verbose)</span>
+qualifying = []
+<span class="kw">for</span> c <span class="kw">in</span> customers:
+    <span class="kw">if</span> c[<span class="str">'spend'</span>] &gt;= <span class="num">6000</span> <span class="kw">and</span> c[<span class="str">'city'</span>] == <span class="str">'Mumbai'</span>:
+        qualifying.append(c[<span class="str">'name'</span>])
+
+<span class="com"># the list-comprehension way — same result, one line</span>
+qualifying = [c[<span class="str">'name'</span>] <span class="kw">for</span> c <span class="kw">in</span> customers
+              <span class="kw">if</span> c[<span class="str">'spend'</span>] &gt;= <span class="num">6000</span> <span class="kw">and</span> c[<span class="str">'city'</span>] == <span class="str">'Mumbai'</span>]
+          </div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Set min spend to ₹0 and pick "Delhi". How many qualifiers? Now slide the threshold up until <em>nobody</em> qualifies.</h4>
+        <p>You're seeing what filtering <em>feels like</em>. List comprehensions don't change anything about that feeling — they just package the loop + the "if" into one readable sentence. For a manager reading code, that's the difference between a paragraph and a one-liner.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — DICTIONARIES -->
+  <section class="lesson" id="lesson-dict">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Dictionaries</div>
+      <h2>Instant lookup by key — the workhorse of real Python</h2>
+      <p class="lesson-intro">Your HR system gives every employee an ID like <code>BB-0291</code>. When someone asks "who is BB-0291?" you don't want to scan through 200 names — you want to look them up <em>instantly</em>. That's a dictionary.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> A dictionary pairs <strong>keys</strong> (like employee IDs) with <strong>values</strong> (like the full record). Like a phone book — you don't read every page, you flip straight to the name. Python looks up keys in roughly the same time whether you have 10 employees or 10 million.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Try it — search by ID or click an entry on the left</div>
+        <input type="text" class="dict-search" id="dictSearch" placeholder="Type an employee ID (e.g. BB-0291) or name..." autocomplete="off">
+
+        <div class="dict-layout">
+          <div class="dict-panel">
+            <div class="dict-panel-title">📂 The directory (dict)</div>
+            <div id="dictEntries"></div>
+          </div>
+          <div class="dict-panel">
+            <div class="dict-panel-title">🎯 Lookup result</div>
+            <div class="dict-result" id="dictResult">
+              <div class="dict-result-empty">Click an entry or type an ID to look someone up.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeDict',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See the dictionary in code
+          </button>
+          <div class="code-block" id="codeDict">
+<span class="com"># a dictionary maps keys → values</span>
+employees = {
+    <span class="str">'BB-0291'</span>: {<span class="str">'name'</span>: <span class="str">'Aarav Mehta'</span>, <span class="str">'role'</span>: <span class="str">'Barista'</span>, <span class="str">'store'</span>: <span class="str">'Mumbai-04'</span>},
+    <span class="str">'BB-0145'</span>: {<span class="str">'name'</span>: <span class="str">'Priya Singh'</span>, <span class="str">'role'</span>: <span class="str">'Manager'</span>, <span class="str">'store'</span>: <span class="str">'Delhi-12'</span>},
+    <span class="com"># ...etc</span>
+}
+
+<span class="com"># instant lookup, no scanning</span>
+employees[<span class="str">'BB-0291'</span>]      <span class="com"># → {'name': 'Aarav Mehta', ...}</span>
+employees[<span class="str">'BB-0291'</span>][<span class="str">'name'</span>]   <span class="com"># → 'Aarav Mehta'</span>
+
+<span class="com"># safer lookup that won't crash on missing keys</span>
+employees.get(<span class="str">'BB-9999'</span>, <span class="str">'Not found'</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Type an ID that doesn't exist (like BB-9999). What should happen?</h4>
+        <p>In real systems, <em>missing</em> keys are common — typos, deleted records, employees who left. That's exactly why error handling exists, which is our next lesson...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 4 — ERROR HANDLING -->
+  <section class="lesson" id="lesson-errors">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">4</span>Error Handling</div>
+      <h2>Keep going when the data fights back</h2>
+      <p class="lesson-intro">HR sent you an Excel export with 8 employee records. Some have missing IDs, some have typos in their salary. You need to process all 8 — and not crash on row 3 and lose the rest.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The idea in plain English:</strong> Without <code>try / except</code>, the very first bad row stops your whole report. With it, you say "<em>try</em> this, but if it goes wrong, <em>except</em> for that, calmly skip and keep going." It's the difference between a brittle script and a production-ready one.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click a button — watch what happens to each row</div>
+        <div class="err-scene">
+          <div class="err-data" id="errData"></div>
+          <div class="err-controls">
+            <button class="err-btn err-btn-danger" onclick="runErrors('naive')">
+              ❌ Process WITHOUT try/except
+            </button>
+            <button class="err-btn err-btn-safe" onclick="runErrors('safe')">
+              ✅ Process WITH try/except
+            </button>
+            <button class="err-btn err-btn-reset" onclick="resetErrors()">
+              ↻ Reset all rows
+            </button>
+            <div class="err-summary" id="errSummary">
+              Click either button above and watch each row light up. Notice how far the script gets in each case.
+            </div>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeErr',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+            See both versions side by side
+          </button>
+          <div class="code-block" id="codeErr">
+<span class="com"># Brittle: crashes on the first bad row, loses everything after</span>
+<span class="kw">for</span> row <span class="kw">in</span> rows:
+    salary = <span class="fn">int</span>(row[<span class="str">'salary'</span>])     <span class="com"># 💥 crash if salary is "N/A"</span>
+    <span class="fn">print</span>(row[<span class="str">'name'</span>], salary)
+
+<span class="com"># Robust: try the risky bit, except (catch) the failure, keep going</span>
+<span class="kw">for</span> row <span class="kw">in</span> rows:
+    <span class="kw">try</span>:
+        salary = <span class="fn">int</span>(row[<span class="str">'salary'</span>])
+        <span class="fn">print</span>(row[<span class="str">'name'</span>], salary)
+    <span class="kw">except</span> <span class="var">ValueError</span>:
+        log_skip(row, reason=<span class="str">"bad salary"</span>)
+        <span class="kw">continue</span>                       <span class="com"># 👍 move on to the next row</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Run the "without" version first. How many rows actually got processed before it crashed?</h4>
+        <p>Now run the "with" version. Same data — every row gets a verdict (success / skipped) and your end-of-day report is complete. This pattern alone makes the difference between code that "works on my machine" and code that ships.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <a href="#" class="footer-link" style="opacity:.5;pointer-events:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">— Start of module —</div>
+    </div>
+  </a>
+  <a href="02-pandas-essentials.html" class="footer-link next">
+    <div>
+      <div class="footer-link-meta">Next up</div>
+      <div class="footer-link-title">Pandas Essentials →</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+/* ========== utility ========== */
+function toggleCode(id, btn){
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+  btn.classList.toggle('open');
+  btn.firstElementChild.nextSibling; // noop
+}
+function fmtINR(n){
+  return '₹\u00A0' + Math.round(n).toLocaleString('en-IN');
+}
+
+/* ========== LESSON 1 — function machine ========== */
+const salesSlider = document.getElementById('salesSlider');
+const yearsSlider = document.getElementById('yearsSlider');
+const ratingSlider = document.getElementById('ratingSlider');
+const salesVal = document.getElementById('salesVal');
+const yearsVal = document.getElementById('yearsVal');
+const ratingVal = document.getElementById('ratingVal');
+const bonusOut = document.getElementById('bonusOut');
+const bonusMsg = document.getElementById('bonusMsg');
+
+function calcBonus(){
+  const sales = +salesSlider.value;
+  const years = +yearsSlider.value;
+  const rating = +ratingSlider.value;
+  let bonus = sales * 0.05 + sales * 0.02 * years;
+  let msg = 'Base 5% + 2% per year of loyalty';
+  if (rating > 4.0){ bonus *= 1.15; msg = 'Solid performer — base + loyalty + rating boost'; }
+  if (rating < 3.0){ bonus *= 0.85; msg = 'Below par — base + loyalty − rating penalty'; }
+  if (years === 0){ msg = 'New hire — base 5% only (no loyalty yet)'; }
+  salesVal.textContent = (sales/1000).toFixed(0).replace(/\B(?=(\d{2})+\d$)/g, ',') + ',000';
+  // Use Indian numbering for sales
+  salesVal.textContent = sales.toLocaleString('en-IN');
+  yearsVal.textContent = years;
+  ratingVal.textContent = rating.toFixed(1);
+  bonusOut.textContent = fmtINR(bonus);
+  bonusMsg.textContent = msg;
+}
+salesSlider.addEventListener('input', calcBonus);
+yearsSlider.addEventListener('input', calcBonus);
+ratingSlider.addEventListener('input', calcBonus);
+calcBonus();
+
+/* ========== LESSON 2 — customer filter ========== */
+const customers = [
+  {name:'Aarav M.', city:'Mumbai', spend:12400, visits:18},
+  {name:'Priya S.', city:'Delhi', spend:3200, visits:6},
+  {name:'Rohan K.', city:'Bengaluru', spend:17800, visits:22},
+  {name:'Sneha P.', city:'Pune', spend:5400, visits:9},
+  {name:'Vikram J.', city:'Mumbai', spend:9100, visits:14},
+  {name:'Anika R.', city:'Delhi', spend:14600, visits:19},
+  {name:'Karan D.', city:'Bengaluru', spend:2100, visits:4},
+  {name:'Meera N.', city:'Pune', spend:11200, visits:16},
+  {name:'Aryan B.', city:'Mumbai', spend:6700, visits:11},
+  {name:'Ishita G.', city:'Bengaluru', spend:8800, visits:13},
+  {name:'Dev T.', city:'Delhi', spend:1800, visits:3},
+  {name:'Tanya V.', city:'Pune', spend:13400, visits:17}
+];
+
+const custGrid = document.getElementById('custGrid');
+const minSpend = document.getElementById('minSpend');
+const minSpendVal = document.getElementById('minSpendVal');
+const cityFilter = document.getElementById('cityFilter');
+const matchCount = document.getElementById('matchCount');
+const matchAvg = document.getElementById('matchAvg');
+const matchTotal = document.getElementById('matchTotal');
+
+function renderCustomers(){
+  custGrid.innerHTML = customers.map((c,i) => `
+    <div class="cust-card" data-i="${i}">
+      <div class="cust-tag">✓</div>
+      <div class="cust-name">${c.name}</div>
+      <div class="cust-meta">${c.city} · ${c.visits} visits</div>
+      <div class="cust-spend">${fmtINR(c.spend)}</div>
+    </div>
+  `).join('');
+  applyFilter();
+}
+
+function applyFilter(){
+  const thr = +minSpend.value;
+  const city = cityFilter.value;
+  minSpendVal.textContent = fmtINR(thr);
+  let matches = [];
+  customers.forEach((c, i) => {
+    const card = custGrid.querySelector(`[data-i="${i}"]`);
+    const ok = c.spend >= thr && (city === '' || c.city === city);
+    card.classList.toggle('match', ok);
+    card.classList.toggle('dim', !ok);
+    if (ok) matches.push(c);
+  });
+  matchCount.textContent = matches.length;
+  if (matches.length){
+    const total = matches.reduce((s,m)=>s+m.spend,0);
+    matchAvg.textContent = fmtINR(total/matches.length);
+    matchTotal.textContent = fmtINR(total);
+  } else {
+    matchAvg.textContent = '—';
+    matchTotal.textContent = '—';
+  }
+}
+minSpend.addEventListener('input', applyFilter);
+cityFilter.addEventListener('change', applyFilter);
+renderCustomers();
+
+/* ========== LESSON 3 — dictionary directory ========== */
+const employees = {
+  'BB-0291': {name:'Aarav Mehta', role:'Barista', store:'Mumbai-04', joined:'2022', rating:4.3},
+  'BB-0145': {name:'Priya Singh', role:'Manager', store:'Delhi-12', joined:'2019', rating:4.7},
+  'BB-0418': {name:'Rohan Kapoor', role:'Shift Lead', store:'Bengaluru-07', joined:'2021', rating:4.1},
+  'BB-0532': {name:'Sneha Pillai', role:'Barista', store:'Pune-02', joined:'2023', rating:3.9},
+  'BB-0367': {name:'Vikram Joshi', role:'Manager', store:'Mumbai-09', joined:'2018', rating:4.5},
+  'BB-0204': {name:'Anika Rao', role:'Trainee', store:'Delhi-03', joined:'2024', rating:3.7}
+};
+
+const dictEntries = document.getElementById('dictEntries');
+const dictResult = document.getElementById('dictResult');
+const dictSearch = document.getElementById('dictSearch');
+
+function renderDict(highlightKey){
+  dictEntries.innerHTML = Object.entries(employees).map(([k,v]) => `
+    <div class="dict-entry ${highlightKey===k?'highlight':''}" onclick="lookupDict('${k}')">
+      <span class="k">'${k}'</span>
+      <span class="v">${v.name}</span>
+    </div>
+  `).join('');
+}
+window.lookupDict = function(key){
+  renderDict(key);
+  const e = employees[key];
+  if (!e){
+    dictResult.innerHTML = `
+      <div class="dict-result-card" style="border-color:#F8B0B3;background:#FDF1F1">
+        <div class="dict-result-name" style="color:#C62828">KeyError</div>
+        <div class="dict-result-row">No employee with ID <b style="color:#C62828">'${key}'</b> exists in the directory.</div>
+        <div class="dict-lookup-info" style="background:#FDE8E8;color:#C62828">⚠ This is exactly the kind of crash try/except prevents</div>
+      </div>`;
+    return;
+  }
+  dictResult.innerHTML = `
+    <div class="dict-result-card">
+      <div class="dict-result-name">${e.name}</div>
+      <div class="dict-result-row"><b>ID</b> ${key}</div>
+      <div class="dict-result-row"><b>Role</b> ${e.role}</div>
+      <div class="dict-result-row"><b>Store</b> ${e.store}</div>
+      <div class="dict-result-row"><b>Joined</b> ${e.joined}</div>
+      <div class="dict-result-row"><b>Rating</b> ${e.rating} / 5</div>
+      <div class="dict-lookup-info">⚡ Found in &lt;1 ms — direct key lookup</div>
+    </div>
+  `;
+};
+dictSearch.addEventListener('input', () => {
+  const q = dictSearch.value.trim().toUpperCase();
+  if (!q){ renderDict(); dictResult.innerHTML = '<div class="dict-result-empty">Click an entry or type an ID to look someone up.</div>'; return; }
+  // exact key match
+  if (employees[q]){ lookupDict(q); return; }
+  // partial match on name or id
+  const found = Object.entries(employees).find(([k,v]) =>
+    k.toUpperCase().includes(q) || v.name.toUpperCase().includes(q.replace('BB-','')) || v.name.toUpperCase().includes(q)
+  );
+  if (found){ lookupDict(found[0]); }
+  else {
+    renderDict();
+    dictResult.innerHTML = `
+      <div class="dict-result-card" style="border-color:#F0DBC8;background:#FFF8F0">
+        <div class="dict-result-name" style="color:var(--orange)">Not found</div>
+        <div class="dict-result-row">No match for <b>'${dictSearch.value}'</b>. In real code, this would raise a <code>KeyError</code> — see lesson 4.</div>
+      </div>`;
+  }
+});
+renderDict();
+
+/* ========== LESSON 4 — error handling ========== */
+const errRows = [
+  {id:1, name:'Aarav Mehta', salary:'52000', valid:true},
+  {id:2, name:'Priya Singh', salary:'78500', valid:true},
+  {id:3, name:'Rohan Kapoor', salary:'N/A',   valid:false, reason:'salary is "N/A" — not a number'},
+  {id:4, name:'Sneha Pillai', salary:'45000', valid:true},
+  {id:5, name:'Vikram Joshi', salary:'92000', valid:true},
+  {id:6, name:'Anika Rao',    salary:'--',    valid:false, reason:'salary is "--" — not a number'},
+  {id:7, name:'Karan Dey',    salary:'58000', valid:true},
+  {id:8, name:'Meera Nair',   salary:'67500', valid:true}
+];
+
+const errData = document.getElementById('errData');
+const errSummary = document.getElementById('errSummary');
+
+function renderErrRows(state){
+  errData.innerHTML = errRows.map(r => {
+    const s = state[r.id] || 'pending';
+    let label = '';
+    if (s==='success') label = `<span class="status">₹${r.salary}</span>`;
+    else if (s==='failed') label = `<span class="status">CRASH</span>`;
+    else if (s==='skipped') label = `<span class="status">SKIP</span>`;
+    else if (s==='processing') label = `<span class="status">...</span>`;
+    else label = `<span class="status" style="background:#cfd0d4;color:#fff">queued</span>`;
+    return `<div class="err-row ${s==='pending'?'':s}">
+      <span>${r.id}. ${r.name} <span style="color:var(--text-muted);margin-left:.4rem">(${r.salary})</span></span>
+      ${label}
+    </div>`;
+  }).join('');
+}
+
+function resetErrors(){
+  renderErrRows({});
+  errSummary.innerHTML = 'Click either button above and watch each row light up. Notice how far the script gets in each case.';
+}
+
+async function runErrors(mode){
+  const state = {};
+  renderErrRows(state);
+  let processed = 0, skipped = 0, crashed = false;
+  for (const r of errRows){
+    state[r.id] = 'processing';
+    renderErrRows(state);
+    await new Promise(res => setTimeout(res, 350));
+    if (r.valid){
+      state[r.id] = 'success';
+      processed++;
+    } else {
+      if (mode === 'naive'){
+        state[r.id] = 'failed';
+        renderErrRows(state);
+        crashed = true;
+        errSummary.innerHTML = `<strong style="color:var(--red)">💥 ValueError on row ${r.id}.</strong> Script halted. ${processed} rows processed, ${errRows.length - r.id + (errRows.length - processed - 1)} rows never even attempted. <em>(${r.reason})</em>`;
+        return;
+      } else {
+        state[r.id] = 'skipped';
+        skipped++;
+      }
+    }
+    renderErrRows(state);
+  }
+  errSummary.innerHTML = `<strong style="color:var(--green)">✅ Done.</strong> Processed ${processed} rows, gracefully skipped ${skipped}. End-of-day report goes out on time — and you have a log of what to ask HR to fix.`;
+}
+resetErrors();
+</script>
+</body>
+</html>

@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Cleaning · Missing values, Duplicates, Types, Dates, Strings — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --yellow:#E0A800;--yellow-light:#FFF8E1;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content h2 em{font-style:normal;color:var(--orange-light)}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* Table for cleaning demos */
+.df-wrap{background:var(--bg-card);border-radius:var(--radius-sm);padding:0;border:1px solid var(--border);overflow:hidden}
+.df-meta{background:var(--bg-light);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--text-secondary);flex-wrap:wrap;gap:.4rem}
+.df-meta-name{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--navy)}
+.df-meta-shape{font-family:'JetBrains Mono',monospace;color:var(--orange);font-weight:600}
+.df-scroll{max-height:420px;overflow:auto}
+table.df{width:100%;border-collapse:collapse;font-size:.78rem}
+table.df thead th{background:var(--bg-light);color:var(--navy);text-align:left;padding:.6rem .8rem;font-weight:700;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;white-space:nowrap}
+table.df td{padding:.5rem .8rem;border-bottom:1px solid var(--bg-light);font-family:'JetBrains Mono',monospace;color:var(--text-primary);white-space:nowrap;transition:all .25s}
+table.df tr:hover td{background:var(--bg-light)}
+table.df td.idx{background:var(--bg-light);font-weight:700;color:var(--text-muted);width:40px}
+table.df td.num{text-align:right}
+table.df td.nan{color:var(--red);background:var(--red-light);font-style:italic}
+table.df td.fix{background:var(--green-light);color:var(--green);font-weight:600}
+table.df td.warn{background:var(--yellow-light);color:#A67C00}
+table.df tr.dup{background:#FFF7EC}
+table.df tr.removed{opacity:.25;text-decoration:line-through}
+table.df tr.removed td{background:#fff}
+
+/* Button group */
+.btn-row{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1rem}
+.btn{padding:.6rem 1.1rem;border:1.5px solid var(--border);background:var(--bg-card);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.btn:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-1px)}
+.btn.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark);border-color:var(--orange-dark);color:#fff}
+.btn-reset{background:transparent;border-color:var(--border);color:var(--text-muted);font-size:.72rem;padding:.45rem .9rem}
+.btn-reset:hover{color:var(--red);border-color:var(--red)}
+
+/* Strategy note */
+.strategy-note{background:#fff;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:6px;padding:.9rem 1.1rem;margin-top:.8rem;font-size:.85rem;color:var(--text-secondary);line-height:1.55;min-height:42px;display:flex;align-items:center}
+.strategy-note strong{color:var(--navy);font-weight:600;margin-right:.4rem}
+.strategy-note.empty{color:var(--text-muted);font-style:italic;border-left-color:var(--border)}
+
+/* Stats bar */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;margin-bottom:1rem}
+.stat{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.7rem 1rem;text-align:center}
+.stat-label{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;color:var(--navy)}
+.stat-value.warn{color:var(--red)}
+.stat-value.good{color:var(--green)}
+
+/* Type conversion */
+.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1rem}
+.type-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.2rem;transition:all .25s;position:relative}
+.type-card.bad{border-color:var(--red-light)}
+.type-card.good{border-color:var(--green-light);background:linear-gradient(135deg,#F5FBF6,#FFFFFF)}
+.type-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.type-card-col{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--navy)}
+.type-card-dtype{font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:.2rem .5rem;border-radius:4px;background:var(--bg-light);color:var(--text-secondary)}
+.type-card-dtype.obj{background:var(--red-light);color:var(--red)}
+.type-card-dtype.flt{background:var(--green-light);color:var(--green)}
+.type-card-dtype.dt{background:var(--purple-light);color:var(--purple)}
+.type-card-vals{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--text-secondary);line-height:1.7;background:var(--bg-light);padding:.5rem .7rem;border-radius:5px;max-height:130px;overflow:auto}
+.type-card-msg{font-size:.75rem;color:var(--text-muted);margin-top:.6rem;font-style:italic}
+
+.calc-box{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;margin-top:.8rem;min-height:60px}
+.calc-box .ok{color:#7FDBCA}
+.calc-box .err{color:#FF8B6B}
+.calc-box .num{color:#A5D6FF}
+.calc-box .com{color:#7E8AA0;font-style:italic}
+
+/* Date cards */
+.date-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-bottom:1rem}
+.date-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:1rem;text-align:center;transition:all .3s}
+.date-card.parsed{border-color:var(--green);background:linear-gradient(135deg,#F5FBF6,#FFFFFF)}
+.date-card-raw{font-family:'JetBrains Mono',monospace;font-size:.92rem;color:var(--text-primary);font-weight:600;margin-bottom:.4rem}
+.date-card-fmt{font-size:.7rem;color:var(--text-muted);font-style:italic;margin-bottom:.6rem}
+.date-card-arrow{font-size:1.3rem;color:var(--text-muted);margin:.3rem 0}
+.date-card.parsed .date-card-arrow{color:var(--green)}
+.date-card-out{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--text-muted);padding:.4rem;background:var(--bg-light);border-radius:4px}
+.date-card.parsed .date-card-out{color:var(--green);background:var(--green-light);font-weight:600}
+
+/* Date timeline */
+.date-timeline{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-top:.8rem;display:none}
+.date-timeline.show{display:block}
+.date-timeline-title{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.6rem}
+.timeline-track{position:relative;height:50px;background:linear-gradient(to right,var(--bg-light),var(--bg-light));border-radius:6px;margin:.4rem 0}
+.timeline-dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--orange);transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(232,122,46,0.15);cursor:pointer}
+.timeline-label{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-muted);white-space:nowrap}
+.timeline-edges{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-muted);margin-top:1.4rem}
+
+/* String cleaner */
+.str-grid{display:grid;grid-template-columns:1fr 60px 1fr;gap:1rem;align-items:start;margin-bottom:1rem}
+@media(max-width:760px){.str-grid{grid-template-columns:1fr}}
+.str-side{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.str-side-head{background:var(--bg-light);padding:.5rem 1rem;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border)}
+.str-side-body{padding:.6rem .8rem}
+.str-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .3rem;border-bottom:1px dashed var(--bg-light);font-family:'JetBrains Mono',monospace;font-size:.8rem}
+.str-row:last-child{border-bottom:none}
+.str-row .raw{flex:1;background:var(--red-light);color:var(--red);padding:.2rem .5rem;border-radius:4px;font-weight:500}
+.str-row .clean{flex:1;background:var(--green-light);color:var(--green);padding:.2rem .5rem;border-radius:4px;font-weight:600}
+.str-arrow{font-size:1.5rem;color:var(--orange);text-align:center;padding-top:1rem}
+@media(max-width:760px){.str-arrow{transform:rotate(90deg);padding:.5rem 0}}
+
+.str-ops{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1rem}
+.str-op{padding:.45rem .85rem;border:1.5px solid var(--border);background:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.str-op:hover{border-color:var(--orange);color:var(--orange)}
+.str-op.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.str-op-check{display:inline-block;width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.str-op.on .str-op-check::after{content:'✓';position:absolute;top:-3px;left:1px;font-size:.7rem}
+
+/* Code */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none;white-space:pre}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}
+.code-block .fn{color:#7FDBCA}
+.code-block .str{color:#F5C518}
+.code-block .num{color:#A5D6FF}
+.code-block .com{color:#7E8AA0;font-style:italic}
+.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}
+  .header-logo{width:42px;height:64px}
+  .header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}
+  .lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}
+  .lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>03</span></div>
+    <div class="header-title">Data Cleaning</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · Click to fix</div>
+  <h1>Messy data, <em>made trustworthy</em></h1>
+  <p class="hero-sub">Real-world data is rarely clean. Missing fields, duplicate rows, numbers stored as text, dates in twelve different formats, names with extra spaces — every dataset arrives broken in its own special way. Here you'll learn the five repairs that take you from "this is unusable" to "let's analyse."</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">🗂️</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You just inherited the HR spreadsheet at <em>Lumen Labs</em></h2>
+      <p>Three managers maintained it across three years. Some left fields blank, some typed "N/A", one entered salaries with rupee signs, the joining dates use four different formats, and a few employees got entered twice. Payroll runs tomorrow — your job is to make it clean enough to trust.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — MISSING VALUES -->
+  <section class="lesson" id="lesson-missing">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>Missing Values</div>
+      <h2>The empty cell — drop it, fill it, or carry it forward?</h2>
+      <p class="lesson-intro">A blank salary, an unknown department, a missing email. Pandas marks these as <strong>NaN</strong> ("not a number"). You have four standard responses — each makes sense in different situations, and each changes your data differently.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Think of it like this:</strong> if 3 employees out of 12 have no department recorded, you can <code>dropna()</code> (delete those rows — clean but you lose data), <code>fillna(mean)</code> (fill numbers with the average), <code>ffill()</code> (carry the previous valid value down — useful for sorted records), or <code>bfill()</code> (pull the next valid value up). Each tells a different story about your data.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click a strategy — watch the red cells get repaired</div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Rows</div>
+            <div class="stat-value" id="mvRows">12</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Missing cells</div>
+            <div class="stat-value warn" id="mvMiss">5</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Complete rows</div>
+            <div class="stat-value" id="mvComplete">7</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" data-strat="drop" onclick="applyMissing('drop',this)">df.dropna()</button>
+          <button class="btn" data-strat="mean" onclick="applyMissing('mean',this)">fillna(mean)</button>
+          <button class="btn" data-strat="ffill" onclick="applyMissing('ffill',this)">ffill()</button>
+          <button class="btn" data-strat="bfill" onclick="applyMissing('bfill',this)">bfill()</button>
+          <button class="btn btn-reset" onclick="applyMissing('reset',this)">↺ Reset to raw</button>
+        </div>
+
+        <div class="strategy-note empty" id="mvNote">Pick a strategy above to see how each one treats the missing cells.</div>
+
+        <div class="df-wrap" style="margin-top:1rem">
+          <div class="df-meta">
+            <span class="df-meta-name">hr_data</span>
+            <span class="df-meta-shape" id="mvShape">(12, 5)</span>
+          </div>
+          <div class="df-scroll">
+            <table class="df">
+              <thead><tr><th></th><th>emp_id</th><th>name</th><th>dept</th><th>salary</th><th>experience</th></tr></thead>
+              <tbody id="mvBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeMV',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeMV"><span class="com"># Four common strategies for missing data</span>
+df.<span class="fn">dropna</span>()                       <span class="com"># delete rows containing any NaN</span>
+df[<span class="str">'salary'</span>].<span class="fn">fillna</span>(df[<span class="str">'salary'</span>].<span class="fn">mean</span>())   <span class="com"># mean of column</span>
+df.<span class="fn">ffill</span>()                        <span class="com"># forward-fill: copy last valid value down</span>
+df.<span class="fn">bfill</span>()                        <span class="com"># back-fill: pull next valid value up</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>When would you NOT use the mean to fill missing salaries?</h4>
+        <p>If the CEO's salary is missing, filling it with the company average wildly distorts reality. Mean works for "noisy" missing-at-random data, not when the gap is systematic. Cleaning is half technique, half judgement.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — DUPLICATES -->
+  <section class="lesson" id="lesson-duplicates">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>Duplicate Detection</div>
+      <h2>When the same person was entered twice</h2>
+      <p class="lesson-intro">Two managers added Anjali Mehta on different days. Now she appears twice — once with her old salary, once with her new one. Pandas can spot exact duplicates (every column matches) or partial duplicates (only the key columns match).</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The trick:</strong> <code>df.duplicated()</code> flags rows already seen above; <code>df.drop_duplicates()</code> removes them. The key choice is <em>which columns define a duplicate</em>. Same name + same emp_id = clearly the same person. Same name alone? Two people might share a name. Choose your <code>subset</code> carefully.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Choose what counts as a duplicate — then remove them</div>
+
+        <div class="btn-row">
+          <span style="align-self:center;font-size:.78rem;color:var(--text-muted);margin-right:.4rem">subset =</span>
+          <button class="btn active" data-sub="full" onclick="setDupSubset('full',this)">all columns</button>
+          <button class="btn" data-sub="emp_id" onclick="setDupSubset('emp_id',this)">emp_id only</button>
+          <button class="btn" data-sub="name" onclick="setDupSubset('name',this)">name only</button>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Total rows</div>
+            <div class="stat-value" id="dupRows">10</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Duplicates flagged</div>
+            <div class="stat-value warn" id="dupCount">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Unique rows</div>
+            <div class="stat-value good" id="dupUnique">10</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="removeDups()">df.drop_duplicates() →</button>
+          <button class="btn btn-reset" onclick="resetDups()">↺ Restore all rows</button>
+        </div>
+
+        <div class="df-wrap">
+          <div class="df-meta">
+            <span class="df-meta-name">hr_data</span>
+            <span class="df-meta-shape" id="dupShape">(10, 4)</span>
+          </div>
+          <div class="df-scroll">
+            <table class="df">
+              <thead><tr><th></th><th>emp_id</th><th>name</th><th>dept</th><th>joined</th></tr></thead>
+              <tbody id="dupBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeDup',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeDup"><span class="com"># Spot and remove duplicate rows</span>
+df.<span class="fn">duplicated</span>()                          <span class="com"># True for already-seen rows</span>
+df.<span class="fn">duplicated</span>(subset=[<span class="str">'name'</span>])           <span class="com"># only check the name column</span>
+df.<span class="fn">drop_duplicates</span>(subset=[<span class="str">'emp_id'</span>])     <span class="com"># remove, keep first occurrence</span>
+df.<span class="fn">drop_duplicates</span>(keep=<span class="str">'last'</span>)             <span class="com"># keep the LATEST entry instead</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Why does "subset=name only" sometimes flag too many?</h4>
+        <p>Switch to "name only" — see how it now treats two different Rohans as duplicates. Real duplicates need a true identifier (emp_id, email). Name alone overcounts; full-row matching may undercount if even one column differs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — TYPE CONVERSION -->
+  <section class="lesson" id="lesson-types">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Type Conversion</div>
+      <h2>The salary that looks like a number but isn't</h2>
+      <p class="lesson-intro">Excel exports often turn numbers into text — especially when there's a currency symbol, comma, or stray space. Python sees <code>"₹52,000"</code> as a string, not a number, and refuses to add. You'll need <code>astype()</code> or <code>pd.to_numeric()</code> to convert.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Why this matters:</strong> a column's <em>dtype</em> determines what you can do with it. <code>object</code> (text) columns can't be averaged, summed, or sorted numerically. The fix is two steps: (1) strip out non-numeric characters with <code>str.replace</code>, (2) convert with <code>pd.to_numeric</code> or <code>astype(float)</code>.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Watch the dtype change — and what becomes possible</div>
+
+        <div class="type-grid">
+          <div class="type-card bad" id="typeCardBad">
+            <div class="type-card-head">
+              <span class="type-card-col">salary</span>
+              <span class="type-card-dtype obj" id="typeDtype">dtype: object</span>
+            </div>
+            <div class="type-card-vals" id="typeVals"></div>
+            <div class="type-card-msg" id="typeMsg">⚠ Stored as text — math operations will fail</div>
+          </div>
+
+          <div class="type-card" style="border-style:dashed">
+            <div class="type-card-head">
+              <span class="type-card-col">attempt: salary.sum()</span>
+            </div>
+            <div class="calc-box" id="typeCalc"><span class="com"># click "Convert" below to see what happens</span></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="tryRawSum()">▶ Try sum() on raw data</button>
+          <button class="btn" onclick="cleanAndConvert()">str.replace + to_numeric</button>
+          <button class="btn btn-reset" onclick="resetTypes()">↺ Reset</button>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeTy',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeTy"><span class="com"># Step 1 — strip out symbols and commas</span>
+df[<span class="str">'salary'</span>] = df[<span class="str">'salary'</span>].<span class="fn">str</span>.<span class="fn">replace</span>(<span class="str">'₹'</span>, <span class="str">''</span>).<span class="fn">str</span>.<span class="fn">replace</span>(<span class="str">','</span>, <span class="str">''</span>)
+
+<span class="com"># Step 2 — convert text to number (errors='coerce' turns junk into NaN)</span>
+df[<span class="str">'salary'</span>] = pd.<span class="fn">to_numeric</span>(df[<span class="str">'salary'</span>], errors=<span class="str">'coerce'</span>)
+
+<span class="com"># Step 3 — now math works</span>
+df[<span class="str">'salary'</span>].<span class="fn">sum</span>()      <span class="com"># returns 4,17,000 — finally a number</span>
+df[<span class="str">'salary'</span>].<span class="fn">mean</span>()     <span class="com"># average is 52,125</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>What does <code>errors='coerce'</code> do?</h4>
+        <p>If a cell contains <code>"N/A"</code> or <code>"unknown"</code> that can't possibly be a number, <code>coerce</code> turns it into <code>NaN</code> rather than crashing. Then you're back at Lesson 1's problem — and you already know what to do.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 4 — DATE PARSING -->
+  <section class="lesson" id="lesson-dates">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">4</span>Date Parsing</div>
+      <h2>Five date formats, one column, no panic</h2>
+      <p class="lesson-intro">"12-03-2024", "Mar 12, 2024", "12/03/24", "2024-03-12T00:00:00" — each manager picked their own format. To compare dates, sort by them, or compute someone's tenure, you need them all parsed into one canonical type: <strong>datetime</strong>.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The magic function:</strong> <code>pd.to_datetime()</code> is smart enough to recognise most common formats automatically. For ambiguous cases (is "12-03-2024" December 3 or March 12?), use <code>dayfirst=True</code> in India/Europe, or pass an explicit <code>format=</code> string.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click "Parse all" — watch five different inputs converge</div>
+
+        <div class="date-grid" id="dateGrid"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="parseDates()">pd.to_datetime() →</button>
+          <button class="btn btn-reset" onclick="resetDates()">↺ Reset</button>
+        </div>
+
+        <div class="date-timeline" id="dateTimeline">
+          <div class="date-timeline-title">All 5 dates, plotted on a real timeline</div>
+          <div class="timeline-track" id="timelineTrack"></div>
+          <div class="timeline-edges">
+            <span>Jan 2023</span>
+            <span>Dec 2024</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);margin-top:1.2rem;line-height:1.55">
+            ✓ Now you can compute <code style="background:var(--bg-light);padding:.1rem .4rem;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.85em">today() - joined</code> to find tenure, sort employees by date, or filter "joined in 2024".
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeDt',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeDt"><span class="com"># pd.to_datetime is remarkably forgiving</span>
+df[<span class="str">'joined'</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="str">'joined'</span>], dayfirst=<span class="kw">True</span>)
+
+<span class="com"># Now you can do real date math</span>
+df[<span class="str">'tenure_days'</span>] = (pd.<span class="fn">Timestamp</span>.<span class="fn">today</span>() - df[<span class="str">'joined'</span>]).dt.days
+df[df[<span class="str">'joined'</span>].dt.year == <span class="num">2024</span>]    <span class="com"># employees who joined in 2024</span>
+df.<span class="fn">sort_values</span>(<span class="str">'joined'</span>)              <span class="com"># sort by date, chronologically</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>What is the <code>.dt</code> accessor for?</h4>
+        <p>Once a column is real datetimes, <code>df['joined'].dt.year</code>, <code>.dt.month</code>, <code>.dt.day_name()</code> all become available. It's the gateway to seasonality, cohort analysis, and "anniversary" reports.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 5 — STRING CLEANING -->
+  <section class="lesson" id="lesson-strings">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">5</span>String Cleaning</div>
+      <h2>Why "Mumbai " and "mumbai" count as different cities</h2>
+      <p class="lesson-intro">A trailing space, a capital letter, an extra dash — and pandas treats <code>"Sales"</code>, <code>"sales "</code>, and <code>"SALES"</code> as three different departments. Your groupby returns three rows when there should be one. The <code>.str</code> accessor on a column gives you the full string-cleaning toolkit.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The toolkit:</strong> <code>.str.strip()</code> removes whitespace, <code>.str.lower()</code> normalises case, <code>.str.title()</code> capitalises properly, <code>.str.replace()</code> fixes specific substrings, <code>.str.contains()</code> filters by pattern. Chain them in any order to standardise messy text.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Toggle the operations — see the right column update in real time</div>
+
+        <div class="str-ops" id="strOps">
+          <div class="str-op" data-op="strip" onclick="toggleStrOp('strip',this)"><span class="str-op-check"></span>.str.strip()</div>
+          <div class="str-op" data-op="lower" onclick="toggleStrOp('lower',this)"><span class="str-op-check"></span>.str.lower()</div>
+          <div class="str-op" data-op="title" onclick="toggleStrOp('title',this)"><span class="str-op-check"></span>.str.title()</div>
+          <div class="str-op" data-op="hyphens" onclick="toggleStrOp('hyphens',this)"><span class="str-op-check"></span>.str.replace('-',' ')</div>
+          <div class="str-op" data-op="ampersand" onclick="toggleStrOp('ampersand',this)"><span class="str-op-check"></span>.str.replace('&amp;','and')</div>
+        </div>
+
+        <div class="str-grid">
+          <div class="str-side">
+            <div class="str-side-head">RAW · 8 entries, 4 actual departments</div>
+            <div class="str-side-body" id="strRaw"></div>
+          </div>
+          <div class="str-arrow">→</div>
+          <div class="str-side">
+            <div class="str-side-head">CLEANED · <span id="strUnique" style="color:var(--orange)">8 unique</span></div>
+            <div class="str-side-body" id="strClean"></div>
+          </div>
+        </div>
+
+        <div class="strategy-note" id="strNote"><strong>No ops yet:</strong> turn on cleaners above. You'll see "8 unique" drop to 4 — the true count of departments.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeStr',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeStr"><span class="com"># Chain operations — order matters less than completeness</span>
+df[<span class="str">'dept'</span>] = (df[<span class="str">'dept'</span>]
+    .<span class="fn">str</span>.<span class="fn">strip</span>()                  <span class="com"># remove leading/trailing whitespace</span>
+    .<span class="fn">str</span>.<span class="fn">lower</span>()                  <span class="com"># standardise case</span>
+    .<span class="fn">str</span>.<span class="fn">replace</span>(<span class="str">'-'</span>, <span class="str">' '</span>)         <span class="com"># normalise separators</span>
+    .<span class="fn">str</span>.<span class="fn">title</span>())                 <span class="com"># final title-case for display</span>
+
+df[<span class="str">'dept'</span>].<span class="fn">nunique</span>()                <span class="com"># now correctly returns 4 not 8</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>One quiet rule that saves hours of debugging</h4>
+        <p>Apply <code>.str.strip().str.lower()</code> to <em>every</em> string column the moment you load a CSV. It's almost never wrong, and it prevents 80% of "why isn't my groupby working?" mysteries. Build the habit early.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-nav">
+  <a href="02-pandas-essentials.html" class="footer-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">← Pandas Essentials</div>
+    </div>
+  </a>
+  <a href="04-numpy-aggregation.html" class="footer-link next">
+    <div>
+      <div class="footer-link-meta">Next up</div>
+      <div class="footer-link-title">NumPy for Aggregation →</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+function toggleCode(id, btn){
+  document.getElementById(id).classList.toggle('show');
+  btn.classList.toggle('open');
+}
+function fmtINR(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+/* ========== LESSON 1 — MISSING VALUES ========== */
+const hrRaw = [
+  {emp_id:'L001', name:'Anjali Mehta',   dept:'Sales',       salary:62000, experience:5},
+  {emp_id:'L002', name:'Rohan Iyer',     dept:null,          salary:48000, experience:3},
+  {emp_id:'L003', name:'Priya Nair',     dept:'Engineering', salary:null,  experience:7},
+  {emp_id:'L004', name:'Kunal Joshi',    dept:'Engineering', salary:71000, experience:6},
+  {emp_id:'L005', name:'Sneha Reddy',    dept:'Marketing',   salary:55000, experience:null},
+  {emp_id:'L006', name:'Vivek Rao',      dept:'Sales',       salary:51000, experience:4},
+  {emp_id:'L007', name:'Aarti Singh',    dept:null,          salary:null,  experience:2},
+  {emp_id:'L008', name:'Manish Gupta',   dept:'Marketing',   salary:58000, experience:5},
+  {emp_id:'L009', name:'Divya Pillai',   dept:'Engineering', salary:69000, experience:6},
+  {emp_id:'L010', name:'Sameer Khan',    dept:'Sales',       salary:54000, experience:4},
+  {emp_id:'L011', name:'Neha Verma',     dept:'Marketing',   salary:null,  experience:3},
+  {emp_id:'L012', name:'Arjun Das',      dept:'Engineering', salary:75000, experience:8}
+];
+let mvCurrent = null;
+
+function renderMissing(){
+  const body = document.getElementById('mvBody');
+  body.innerHTML = '';
+  let data = JSON.parse(JSON.stringify(hrRaw));
+  let removedIdx = new Set();
+
+  if(mvCurrent === 'drop'){
+    data.forEach((r,i)=>{
+      if(r.dept===null || r.salary===null || r.experience===null) removedIdx.add(i);
+    });
+  } else if(mvCurrent === 'mean'){
+    const salaries = data.filter(r=>r.salary!==null).map(r=>r.salary);
+    const exps = data.filter(r=>r.experience!==null).map(r=>r.experience);
+    const meanSal = Math.round(salaries.reduce((a,b)=>a+b,0)/salaries.length);
+    const meanExp = +(exps.reduce((a,b)=>a+b,0)/exps.length).toFixed(1);
+    data.forEach(r=>{
+      if(r.salary===null){ r.salary=meanSal; r._sFix=true; }
+      if(r.experience===null){ r.experience=meanExp; r._eFix=true; }
+      // mean doesn't fill text columns — leave dept NaN
+    });
+  } else if(mvCurrent === 'ffill'){
+    let last={};
+    data.forEach(r=>{
+      ['dept','salary','experience'].forEach(c=>{
+        if(r[c]===null && last[c]!==undefined){ r[c]=last[c]; r['_'+c[0]+'Fix']=true; }
+        if(r[c]!==null) last[c]=r[c];
+      });
+    });
+  } else if(mvCurrent === 'bfill'){
+    let next={};
+    for(let i=data.length-1;i>=0;i--){
+      const r=data[i];
+      ['dept','salary','experience'].forEach(c=>{
+        if(r[c]===null && next[c]!==undefined){ r[c]=next[c]; r['_'+c[0]+'Fix']=true; }
+        if(r[c]!==null) next[c]=r[c];
+      });
+    }
+  }
+
+  data.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    if(removedIdx.has(i)) tr.className='removed';
+    const cellDept = r.dept===null ? '<td class="nan">NaN</td>' : `<td class="${r._dFix?'fix':''}">${r.dept}</td>`;
+    const cellSal = r.salary===null ? '<td class="nan num">NaN</td>' : `<td class="num ${r._sFix?'fix':''}">${fmtINR(r.salary)}</td>`;
+    const cellExp = r.experience===null ? '<td class="nan num">NaN</td>' : `<td class="num ${r._eFix?'fix':''}">${r.experience}</td>`;
+    tr.innerHTML = `<td class="idx">${i}</td><td>${r.emp_id}</td><td>${r.name}</td>${cellDept}${cellSal}${cellExp}`;
+    body.appendChild(tr);
+  });
+
+  // stats
+  const finalData = data.filter((r,i)=>!removedIdx.has(i));
+  let miss=0;
+  finalData.forEach(r=>['dept','salary','experience'].forEach(c=>{ if(r[c]===null) miss++; }));
+  const complete = finalData.filter(r=>r.dept!==null&&r.salary!==null&&r.experience!==null).length;
+  document.getElementById('mvRows').textContent = finalData.length;
+  document.getElementById('mvMiss').textContent = miss;
+  document.getElementById('mvComplete').textContent = complete;
+  document.getElementById('mvShape').textContent = `(${finalData.length}, 5)`;
+
+  const notes = {
+    drop:'<strong>dropna():</strong> 4 rows had at least one missing cell — they\'re gone. Clean now, but you\'ve lost 33% of your data. Use when missingness signals a broken record.',
+    mean:'<strong>fillna(mean):</strong> numeric blanks now filled with the column average. Notice <em>dept</em> stays NaN — mean only works for numbers. The fixed cells glow green.',
+    ffill:'<strong>ffill():</strong> each blank inherits the value just above it. Risky here (Anjali\'s 62K becomes Rohan\'s salary), but powerful for time-series where missing means "unchanged".',
+    bfill:'<strong>bfill():</strong> opposite of ffill — pulls from below. Good when later records correct earlier blanks, like a backfilled audit trail.',
+    reset:'Pick a strategy above to see how each one treats the missing cells.'
+  };
+  const note = document.getElementById('mvNote');
+  note.innerHTML = notes[mvCurrent||'reset'];
+  note.classList.toggle('empty', !mvCurrent);
+}
+function applyMissing(strat, btn){
+  if(strat==='reset'){ mvCurrent=null; }
+  else { mvCurrent = strat; }
+  document.querySelectorAll('[data-strat]').forEach(b=>b.classList.remove('active'));
+  if(btn && strat!=='reset') btn.classList.add('active');
+  renderMissing();
+}
+renderMissing();
+
+/* ========== LESSON 2 — DUPLICATES ========== */
+const dupRaw = [
+  {emp_id:'L001', name:'Anjali Mehta',  dept:'Sales',       joined:'2022-03-15'},
+  {emp_id:'L002', name:'Rohan Iyer',    dept:'Engineering', joined:'2021-07-22'},
+  {emp_id:'L003', name:'Priya Nair',    dept:'Engineering', joined:'2020-11-04'},
+  {emp_id:'L001', name:'Anjali Mehta',  dept:'Sales',       joined:'2022-03-15'},   // exact dup
+  {emp_id:'L004', name:'Rohan Sharma',  dept:'Marketing',   joined:'2023-01-10'},   // same first name, different person
+  {emp_id:'L005', name:'Sneha Reddy',   dept:'Marketing',   joined:'2022-08-18'},
+  {emp_id:'L002', name:'Rohan Iyer',    dept:'Engineering', joined:'2021-07-22'},   // exact dup
+  {emp_id:'L006', name:'Vivek Rao',     dept:'Sales',       joined:'2023-06-01'},
+  {emp_id:'L007', name:'Aarti Singh',   dept:'Engineering', joined:'2022-12-15'},
+  {emp_id:'L005', name:'Sneha Reddy',   dept:'Sales',       joined:'2022-08-18'}    // emp_id repeat, dept changed
+];
+let dupSubset = 'full';
+let dupRemoved = false;
+
+function renderDups(){
+  const body = document.getElementById('dupBody');
+  body.innerHTML = '';
+  const seen = new Set();
+  const isDup = dupRaw.map(r=>{
+    let key;
+    if(dupSubset==='full') key = `${r.emp_id}|${r.name}|${r.dept}|${r.joined}`;
+    else if(dupSubset==='emp_id') key = r.emp_id;
+    else if(dupSubset==='name') key = r.name;
+    if(seen.has(key)) return true;
+    seen.add(key);
+    return false;
+  });
+  let visible=0;
+  dupRaw.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    if(isDup[i]) tr.className = dupRemoved ? 'removed' : 'dup';
+    tr.innerHTML = `<td class="idx">${i}</td><td>${r.emp_id}</td><td>${r.name}</td><td>${r.dept}</td><td>${r.joined}</td>`;
+    body.appendChild(tr);
+    if(!(isDup[i] && dupRemoved)) visible++;
+  });
+  const dupCount = isDup.filter(x=>x).length;
+  document.getElementById('dupRows').textContent = dupRemoved ? visible : dupRaw.length;
+  document.getElementById('dupCount').textContent = dupCount;
+  document.getElementById('dupUnique').textContent = dupRaw.length - dupCount;
+  document.getElementById('dupShape').textContent = `(${dupRemoved ? visible : dupRaw.length}, 4)`;
+}
+function setDupSubset(sub, btn){
+  dupSubset = sub;
+  dupRemoved = false;
+  document.querySelectorAll('[data-sub]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDups();
+}
+function removeDups(){ dupRemoved = true; renderDups(); }
+function resetDups(){ dupRemoved = false; renderDups(); }
+renderDups();
+
+/* ========== LESSON 3 — TYPE CONVERSION ========== */
+const salaryRaw = ['₹62,000','₹48,000','₹71,000','₹55,000','₹51,000','N/A','₹58,000','₹69,000'];
+let typeState = 'raw'; // raw | converted
+
+function renderTypes(){
+  const vals = document.getElementById('typeVals');
+  const dtype = document.getElementById('typeDtype');
+  const msg = document.getElementById('typeMsg');
+  const card = document.getElementById('typeCardBad');
+  if(typeState==='raw'){
+    vals.innerHTML = salaryRaw.map(v=>`"${v}"`).join('<br>');
+    dtype.textContent = 'dtype: object'; dtype.className='type-card-dtype obj';
+    msg.textContent = '⚠ Stored as text — math operations will fail';
+    card.className = 'type-card bad';
+  } else {
+    const nums = [62000,48000,71000,55000,51000,NaN,58000,69000];
+    vals.innerHTML = nums.map(v=>isNaN(v)?'<span style="color:var(--red)">NaN</span>':v.toLocaleString('en-IN')).join('<br>');
+    dtype.textContent = 'dtype: float64'; dtype.className='type-card-dtype flt';
+    msg.textContent = '✓ Real numbers — sum, mean, sort all work';
+    card.className = 'type-card good';
+  }
+}
+function tryRawSum(){
+  const box = document.getElementById('typeCalc');
+  if(typeState==='raw'){
+    box.innerHTML = '<span class="com">>>> df[\'salary\'].sum()</span>\n<span class="err">TypeError: unsupported operand</span>\n<span class="err">for +: \'str\' + \'str\'</span>\n<span class="com"># text can\'t be summed numerically</span>';
+  } else {
+    const sum = 62000+48000+71000+55000+51000+58000+69000;
+    box.innerHTML = `<span class="com">>>> df['salary'].sum()</span>\n<span class="num">${sum.toLocaleString('en-IN')}</span>\n<span class="com"># NaN excluded automatically</span>\n<span class="com">>>> df['salary'].mean()</span>\n<span class="num">${Math.round(sum/7).toLocaleString('en-IN')}</span>`;
+  }
+}
+function cleanAndConvert(){
+  typeState = 'converted';
+  renderTypes();
+  const box = document.getElementById('typeCalc');
+  const sum = 62000+48000+71000+55000+51000+58000+69000;
+  box.innerHTML = `<span class="com">>>> df['salary'].sum()</span>\n<span class="ok">${sum.toLocaleString('en-IN')}</span>\n<span class="com"># works! NaN was excluded automatically</span>`;
+}
+function resetTypes(){ typeState='raw'; renderTypes(); document.getElementById('typeCalc').innerHTML = '<span class="com"># click "Convert" below to see what happens</span>'; }
+renderTypes();
+
+/* ========== LESSON 4 — DATE PARSING ========== */
+const dateRaw = [
+  {raw:'12-03-2024',          fmt:'DD-MM-YYYY',         iso:'2024-03-12'},
+  {raw:'Mar 12, 2024',        fmt:'Month DD, YYYY',     iso:'2024-03-12'},
+  {raw:'12/03/24',            fmt:'DD/MM/YY',           iso:'2024-03-12'},
+  {raw:'2023-11-08',          fmt:'YYYY-MM-DD (ISO)',   iso:'2023-11-08'},
+  {raw:'05 Aug 2023',         fmt:'DD Mon YYYY',        iso:'2023-08-05'}
+];
+let dateParsed = false;
+
+function renderDates(){
+  const grid = document.getElementById('dateGrid');
+  grid.innerHTML = '';
+  dateRaw.forEach(d=>{
+    const c = document.createElement('div');
+    c.className = 'date-card' + (dateParsed?' parsed':'');
+    c.innerHTML = `<div class="date-card-raw">"${d.raw}"</div>
+                   <div class="date-card-fmt">${d.fmt}</div>
+                   <div class="date-card-arrow">↓</div>
+                   <div class="date-card-out">${dateParsed?d.iso:'?'}</div>`;
+    grid.appendChild(c);
+  });
+  const tl = document.getElementById('dateTimeline');
+  if(dateParsed){
+    tl.classList.add('show');
+    // plot dots Jan 2023 (0) to Dec 2024 (23 months)
+    const track = document.getElementById('timelineTrack');
+    track.innerHTML = '';
+    dateRaw.forEach(d=>{
+      const dt = new Date(d.iso);
+      const start = new Date('2023-01-01');
+      const end = new Date('2024-12-31');
+      const pct = ((dt-start)/(end-start))*100;
+      const dot = document.createElement('div');
+      dot.className='timeline-dot';
+      dot.style.left = pct+'%';
+      dot.innerHTML = `<div class="timeline-label">${d.iso}</div>`;
+      track.appendChild(dot);
+    });
+  } else {
+    tl.classList.remove('show');
+  }
+}
+function parseDates(){ dateParsed = true; renderDates(); }
+function resetDates(){ dateParsed = false; renderDates(); }
+renderDates();
+
+/* ========== LESSON 5 — STRING CLEANING ========== */
+const strRawData = [
+  '  Sales  ',
+  'sales',
+  'SALES',
+  'Engineering',
+  'engineering ',
+  'Engg-Dept',
+  'R&D',
+  'Marketing  '
+];
+let strOps = new Set();
+
+function cleanStr(s){
+  let out = s;
+  if(strOps.has('strip')) out = out.trim();
+  if(strOps.has('lower')) out = out.toLowerCase();
+  if(strOps.has('title')) out = out.toLowerCase().replace(/\b\w/g, m=>m.toUpperCase());
+  if(strOps.has('hyphens')) out = out.replace(/-/g,' ');
+  if(strOps.has('ampersand')) out = out.replace(/&/g,'and');
+  return out;
+}
+function renderStr(){
+  const raw = document.getElementById('strRaw');
+  const clean = document.getElementById('strClean');
+  raw.innerHTML = strRawData.map(s=>`<div class="str-row"><span class="raw">"${s.replace(/ /g,'·')}"</span></div>`).join('');
+  const cleaned = strRawData.map(cleanStr);
+  clean.innerHTML = cleaned.map(s=>`<div class="str-row"><span class="clean">"${s.replace(/ /g,'·')}"</span></div>`).join('');
+  const unique = new Set(cleaned).size;
+  document.getElementById('strUnique').textContent = `${unique} unique`;
+
+  const note = document.getElementById('strNote');
+  if(strOps.size===0){
+    note.innerHTML = '<strong>No ops yet:</strong> turn on cleaners above. You\'ll see "8 unique" drop to 4 — the true count of departments.';
+  } else if(unique===4){
+    note.innerHTML = '<strong>✓ Perfect cleanup.</strong> All 8 messy entries now collapse to the 4 real departments. <code style="background:var(--bg-light);padding:.1rem .3rem;border-radius:3px;font-family:JetBrains Mono,monospace">groupby(\'dept\')</code> will finally behave.';
+    note.style.borderLeftColor = 'var(--green)';
+  } else {
+    note.innerHTML = `<strong>${unique} unique departments</strong> — keep adding ops until you reach 4 (Sales, Engineering, R&amp;D, Marketing).`;
+    note.style.borderLeftColor = 'var(--blue)';
+  }
+}
+function toggleStrOp(op, el){
+  if(strOps.has(op)) strOps.delete(op); else strOps.add(op);
+  el.classList.toggle('on');
+  renderStr();
+}
+renderStr();
+</script>
+</body>
+</html>
